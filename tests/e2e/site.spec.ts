@@ -108,3 +108,35 @@ test('首页示例不消耗 API 额度；点后面的牌会换到最前', async 
   expect(page.url()).toBe(`${SITE}?theme=relic`);
   expect(calls).toEqual([]);
 });
+
+test('横竖切换：预览、代码、网址和导出同步，展示墙没有这个选项', async ({ page }) => {
+  const calls = await stub(page);
+  await page.goto(`${SITE}?q=demo-user/normal&mode=2d`);
+  const front = page.locator(FRONT);
+  await expect(front).toHaveAttribute('data-state', 'ready');
+  await page.getByRole('radio', { name: '横版' }).check();
+  await expect(front).toHaveAttribute('data-shape', 'wide');
+  await expect(page.locator('#code')).toContainText('layout="wide"');
+  expect(page.url()).toContain('layout=wide');
+  const png = page.waitForEvent('download');
+  await page.getByRole('button', { name: '导出 PNG' }).click();
+  expect((await png).suggestedFilename()).toBe('demo-user-normal-holo-wide.png');
+
+  await page.reload();
+  await expect(page.getByRole('radio', { name: '横版' })).toBeChecked();
+  await expect(front).toHaveAttribute('data-shape', 'wide');
+  for (const width of [320, 600, 768, 961]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(front).toHaveAttribute('data-shape', width < 600 ? 'compact' : 'wide');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+
+  await page.getByRole('radio', { name: '竖版' }).check();
+  await expect(front).not.toHaveAttribute('data-shape');
+  await expect(page.locator('#code')).not.toContainText('layout');
+  expect(calls).toEqual(['/repos/demo-user/normal']);
+
+  await page.getByLabel('仓库或用户名').fill('deck-many');
+  await page.getByRole('button', { name: '生成' }).click();
+  await expect(page.getByRole('radio', { name: '横版' })).toBeHidden();
+});

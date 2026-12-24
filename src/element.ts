@@ -13,6 +13,9 @@ import { BaseElement } from './base-element';
 
 const CSS = `
 :host { display: inline-block; width: 320px; max-width: 100%; vertical-align: top; }
+:host([data-shape]) { width: 480px; }
+:host([data-shape='compact']) .wrap { max-width: 320px; margin-inline: auto; }
+.probe { display: block; height: 0; }
 a { display: block; position: relative; border-radius: var(--radius, 5.6% / 4%); perspective: 800px; }
 a:focus-visible { outline: 3px solid #4c9aff; outline-offset: 3px; }
 .card { position: relative; aspect-ratio: var(--ratio); transition: transform .2s ease-out;
@@ -35,6 +38,9 @@ a:hover .shine { opacity: 1; }
 .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .card { transform: none; transition: none; } }
 `;
+
+/** 横版可用宽度小于这个值时，字会缩到看不清，改用竖版。 */
+const WIDE_MIN = 400;
 
 /** 画布内容读屏软件读不到，这里给一份等价文字。 */
 function describe(d: CardData): string {
@@ -59,7 +65,7 @@ function describe(d: CardData): string {
 }
 
 export class RepoCardElement extends BaseElement {
-  static observedAttributes = ['repo', 'data-src', 'theme', 'mode'];
+  static observedAttributes = ['repo', 'data-src', 'theme', 'mode', 'layout'];
 
   #link = document.createElement('a');
   #canvas = document.createElement('canvas');
@@ -79,6 +85,16 @@ export class RepoCardElement extends BaseElement {
   /** 每次拆掉 3D 就加一，让还在路上的初始化作废。 */
   #epoch = 0;
   #starting = false;
+  /** 量可用宽度用的零高元素。它的宽度不受横竖切换影响，所以不会来回跳。 */
+  #probe = document.createElement('span');
+  #narrow = false;
+  #room = new ResizeObserver(([entry]) => {
+    const width = entry!.contentRect.width;
+    // 宽度为 0 说明还没显示出来。
+    if (!width || this.getAttribute('layout') !== 'wide' || width < WIDE_MIN === this.#narrow) return;
+    this.#narrow = !this.#narrow;
+    this.#draw();
+  });
 
   constructor() {
     super();
@@ -94,6 +110,7 @@ export class RepoCardElement extends BaseElement {
     card.append(this.#canvas, shine);
     this.#link.append(card, this.#text);
     this.#wrap.className = 'wrap';
+    this.#probe.className = 'probe';
     this.#flip.className = 'flip';
     this.#flip.type = 'button';
     this.#flip.textContent = '⟲';
@@ -106,7 +123,7 @@ export class RepoCardElement extends BaseElement {
       this.#view?.flip(flipped);
     });
     this.#wrap.append(this.#link, this.#flip);
-    this.attachShadow({ mode: 'open' }).append(style, this.#wrap);
+    this.attachShadow({ mode: 'open' }).append(style, this.#probe, this.#wrap);
 
     this.#link.addEventListener('pointermove', (event) => {
       const box = this.#link.getBoundingClientRect();
@@ -127,18 +144,26 @@ export class RepoCardElement extends BaseElement {
 
   connectedCallback(): void {
     this.#watchResolution();
+    this.#room.observe(this.#probe);
     this.#schedule();
     this.#sync3d();
   }
 
   disconnectedCallback(): void {
     this.#resolution?.removeEventListener('change', this.#onResolution);
+    this.#room.disconnect();
     this.#stop3d();
   }
 
   attributeChangedCallback(name: string, before: string | null, after: string | null): void {
     if (before === after || !this.isConnected) return;
-    if (name === 'theme') this.#draw();
+    if (name === 'layout') {
+      // 重新量一次：先当作放得下，量完再决定。
+      this.#narrow = false;
+      this.#room.disconnect();
+      this.#room.observe(this.#probe);
+    }
+    if (name === 'theme' || name === 'layout') this.#draw();
     else if (name === 'mode') this.#sync3d();
     else this.#schedule();
   }
@@ -168,7 +193,8 @@ export class RepoCardElement extends BaseElement {
   }
 
   get #theme(): Theme {
-    return themes.get(this.getAttribute('theme') ?? '') ?? defaultTheme;
+    const theme = themes.get(this.getAttribute('theme') ?? '') ?? defaultTheme;
+    return (this.getAttribute('layout') === 'wide' && !this.#narrow && theme.wide) || theme;
   }
 
   #onResolution = (): void => {
@@ -247,6 +273,9 @@ export class RepoCardElement extends BaseElement {
 
   #applyShape(): void {
     const { size, radius } = this.#theme;
+    if (size.width > size.height) this.dataset.shape = 'wide';
+    else if (this.#narrow && this.getAttribute('layout') === 'wide') this.dataset.shape = 'compact';
+    else delete this.dataset.shape;
     this.#link.style.setProperty('--ratio', `${size.width} / ${size.height}`);
     this.#link.style.setProperty('--radius', `${(radius / size.width) * 100}% / ${(radius / size.height) * 100}%`);
   }

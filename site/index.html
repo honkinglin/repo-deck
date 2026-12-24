@@ -32,6 +32,14 @@
               <legend>卡面</legend>
               <div id="themes" class="segments"></div>
             </fieldset>
+            <fieldset id="layout-options">
+              <legend>版式</legend>
+              <div class="segments">
+                <label><input type="radio" name="layout" value="tall" /><span>竖版</span></label>
+                <label><input type="radio" name="layout" value="wide" /><span>横版</span></label>
+              </div>
+              <p id="layout-hint" hidden>放在不到 400 像素宽的位置时，会自动显示竖版。</p>
+            </fieldset>
             <div id="deck-options" class="pair" hidden>
               <div>
                 <label for="sort">排序</label>

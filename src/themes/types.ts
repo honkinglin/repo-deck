@@ -27,4 +27,6 @@ export interface Theme {
   drawBack(ctx: CanvasRenderingContext2D, d: CardData): void;
   /** 特效遮罩：R 镭射，G 自发光，B 粗糙度。文字区域的镭射要弱。 */
   drawMask(ctx: CanvasRenderingContext2D, d: CardData): void;
+  /** 横版。没有横版的主题仍显示竖版。 */
+  wide?: Theme;
 }

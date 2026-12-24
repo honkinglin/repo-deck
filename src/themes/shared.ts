@@ -38,6 +38,16 @@ export function text(
   ctx.fillText(options.maxWidth ? truncate(measure(ctx), value, options.maxWidth) : value, x, y);
 }
 
+/** 从 max 逐级缩小字号，直到放得下或到 min 为止。 */
+export function fitSize(ctx: CanvasRenderingContext2D, value: string, at: { w: number; max: number; min: number }, font = SANS): number {
+  let size = at.max;
+  for (; size > at.min; size--) {
+    ctx.font = `700 ${size}px ${font}`;
+    if (ctx.measureText(value).width <= at.w) break;
+  }
+  return size;
+}
+
 /** 正多边形路径。 */
 export function polygon(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number, sides: number, turn = 0) {
   ctx.beginPath();

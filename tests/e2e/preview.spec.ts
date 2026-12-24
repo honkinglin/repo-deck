@@ -26,6 +26,43 @@ for (const theme of ['relic', 'pixel']) {
   });
 }
 
+for (const theme of ['holo', 'relic', 'pixel']) {
+  test(`横版截图：${theme}`, async ({ page }) => {
+    await page.goto(`/?mode=2d&layout=wide&theme=${theme}`);
+    await expect(page.locator('repo-card[data-state="ready"]')).toHaveCount(fixtures.length);
+    const prefix = theme === 'holo' ? 'wide' : `wide-${theme}`;
+    for (const fixture of fixtures) {
+      const card = page.locator(`[data-fixture="${fixture.id}"] repo-card`);
+      await expect.soft(card).toHaveScreenshot(`${prefix}-${fixture.id}.png`);
+    }
+  });
+}
+
+test('横版：放不下时换回竖版，变宽后恢复', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?mode=2d&layout=wide');
+  const card = page.locator('[data-fixture="normal"] repo-card');
+  const canvas = card.locator('canvas');
+  await expect(card).toHaveAttribute('data-shape', 'wide');
+  await expect(canvas).toHaveJSProperty('width', 480);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(card).toHaveAttribute('data-shape', 'compact');
+  await expect(canvas).toHaveJSProperty('height', 448);
+  expect((await canvas.boundingBox())!.width).toBe(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await expect(card).toHaveAttribute('data-shape', 'wide');
+  await expect(canvas).toHaveJSProperty('height', 270);
+
+  await card.evaluate((el) => el.removeAttribute('layout'));
+  await expect(card).not.toHaveAttribute('data-shape');
+  await expect(canvas).toHaveJSProperty('height', 448);
+  expect(errors).toEqual([]);
+});
+
 test('切换 theme 属性会重画', async ({ page }) => {
   const card = page.locator('[data-fixture="normal"] repo-card');
   await card.evaluate((el) => el.setAttribute('theme', 'pixel'));

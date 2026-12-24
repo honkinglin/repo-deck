@@ -4,6 +4,7 @@ struct Uniforms {
   view: vec4f,      // 画布半宽、半高（世界单位），相机距离，当前倾斜量 0..1
   material: vec4f,  // holo, roughness, emissive, scanline
   card: vec4f,      // 宽高比，圆角（以高为 1），像素化块数（横、纵，0 表示关闭）
+  extra: vec4f,     // 扫描线条数，其余未用
 }
 
 @group(0) @binding(0) var<uniform> u: Uniforms;
@@ -80,7 +81,7 @@ fn fs(in: V) -> @location(0) vec4f {
   color += vec3f(1.0 - smoothstep(0.0, 0.018, inside)) * (0.08 + 0.4 * tilt);
 
   color += color * props.g * u.material.z;
-  color *= 1.0 - u.material.w * step(0.5, fract(in.uv.y * 150.0));
+  color *= 1.0 - u.material.w * step(0.5, fract(in.uv.y * u.extra.x));
 
   // 卡面透明的地方保持透明（例如像素主题的缺角）。画布用预乘 alpha。
   return vec4f(clamp(color, vec3f(0.0), vec3f(1.0)) * texel.a, texel.a);

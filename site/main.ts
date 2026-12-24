@@ -58,7 +58,7 @@ const watcher = new MutationObserver(updateButtons);
 const shown = () => (state.target ? state : { ...state, target: EXAMPLE });
 
 function setAttributes(element: HTMLElement, wanted: Map<string, string>): void {
-  for (const name of ['repo', 'user', 'theme', 'mode', 'sort', 'limit', 'data-src']) {
+  for (const name of ['repo', 'user', 'theme', 'layout', 'mode', 'sort', 'limit', 'data-src']) {
     const value = wanted.get(name);
     if (value === undefined) element.removeAttribute(name);
     else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
@@ -67,6 +67,8 @@ function setAttributes(element: HTMLElement, wanted: Map<string, string>): void 
 
 function renderFan(rebuild: boolean): void {
   const front = themeIds.indexOf(state.theme);
+  const turned = fan.classList.contains('wide') !== state.wide;
+  fan.classList.toggle('wide', state.wide);
   slots.forEach(({ id, slot }, i) => {
     const offset = (i - front + themeIds.length) % themeIds.length;
     slot.dataset.pos = offset === 0 ? 'front' : offset === 1 ? 'right' : 'left';
@@ -84,7 +86,7 @@ function renderFan(rebuild: boolean): void {
     card.inert = offset !== 0;
     if (offset === 0) current = card;
   });
-  if (rebuild) deal();
+  if (rebuild || turned) deal();
 }
 
 /** 先收拢成一叠，再摊开。 */
@@ -114,11 +116,14 @@ function render(rebuild: boolean): void {
 
   target.value = state.target;
   (form.elements.namedItem('theme') as RadioNodeList).value = state.theme;
+  (form.elements.namedItem('layout') as RadioNodeList).value = state.wide ? 'wide' : 'tall';
   (form.elements.namedItem('mode') as RadioNodeList).value = state.mode;
   $<HTMLSelectElement>('sort').value = state.sort;
   $<HTMLInputElement>('limit').value = String(state.limit);
   snapshotBox.checked = state.snapshot;
   $('deck-options').hidden = !isDeck;
+  $('layout-options').hidden = isDeck;
+  $('layout-hint').hidden = !state.wide;
   $('mode-hint').hidden = state.mode !== '3d' || 'gpu' in navigator;
   pngButton.hidden = isDeck;
   fan.hidden = isDeck;
@@ -187,6 +192,7 @@ document.addEventListener('change', (event) => {
   const data = new FormData(form);
   update({
     theme: String(data.get('theme')),
+    wide: data.get('layout') === 'wide',
     mode: String(data.get('mode')) as Mode,
     sort: parseSort(String(data.get('sort'))),
     limit: parseLimit(String(data.get('limit'))),
@@ -213,7 +219,9 @@ $('copy').addEventListener('click', async () => {
 pngButton.addEventListener('click', async () => {
   if (!current || !('exportPNG' in current)) return;
   try {
-    download(await current.exportPNG(3), `${shown().target.replace('/', '-')}-${state.theme}.png`);
+    // 窄屏上横版会显示成竖版，文件名以实际导出的为准。
+    const suffix = current.dataset.shape === 'wide' ? '-wide' : '';
+    download(await current.exportPNG(3), `${shown().target.replace('/', '-')}-${state.theme}${suffix}.png`);
     status.textContent = '已导出 PNG（平面版卡面）。';
   } catch {
     status.textContent = '导出失败，请刷新后重试。';

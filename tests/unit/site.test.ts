@@ -16,14 +16,14 @@ describe('输入解析', () => {
 
 describe('URL 状态', () => {
   it('写出再读回保持不变', () => {
-    for (const search of ['?q=vitejs/vite&theme=pixel&mode=2d', '?q=vitejs&theme=relic&sort=name&limit=5&snapshot=1', '']) {
+    for (const search of ['?q=vitejs/vite&theme=pixel&mode=2d', '?q=vitejs&theme=relic&sort=name&limit=5&snapshot=1', '?q=a/b&layout=wide', '']) {
       expect(writeState(readState(search))).toBe(search);
     }
   });
 
   it('不认识的值退回默认', () => {
     expect(readState('?q=%22%3E&theme=x&mode=y&limit=-3&sort=z')).toEqual({
-      kind: 'card', target: '', theme: 'holo', mode: 'auto', sort: 'stars', limit: 12, snapshot: false,
+      kind: 'card', target: '', theme: 'holo', wide: false, mode: 'auto', sort: 'stars', limit: 12, snapshot: false,
     });
   });
 });
@@ -36,5 +36,11 @@ describe('嵌入代码', () => {
     expect(embedCode(readState('?q=a&limit=6&snapshot=1'), 'u')).toContain(
       '<repo-deck user="a" theme="holo" limit="6" data-src="./deck.json"></repo-deck>',
     );
+  });
+
+  it('横版只写在单卡上', () => {
+    expect(embedCode(readState('?q=a/b&layout=wide'), 'u')).toContain('<repo-card repo="a/b" theme="holo" layout="wide"></repo-card>');
+    expect(embedCode(readState('?q=a&layout=wide'), 'u')).not.toContain('layout');
+    expect(writeState(readState('?q=a&layout=wide'))).toBe('?q=a');
   });
 });

@@ -6,6 +6,8 @@ const list = document.querySelector('#cards')!;
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode');
 const theme = params.get('theme');
+const layout = params.get('layout');
+if (layout === 'wide') document.body.classList.add('wide');
 
 for (const fixture of fixtures) {
   const item = document.createElement('li');
@@ -18,6 +20,7 @@ for (const fixture of fixtures) {
   card.setAttribute('repo', fixture.repo);
   if (mode) card.setAttribute('mode', mode);
   if (theme) card.setAttribute('theme', theme);
+  if (layout) card.setAttribute('layout', layout);
 
   item.append(title, card);
   list.append(item);

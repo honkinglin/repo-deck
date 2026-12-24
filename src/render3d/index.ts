@@ -5,7 +5,8 @@ import type { Material } from '../themes/types';
 
 /** 画布比卡片大一圈，倾斜和翻面时才不会被裁掉。数值是卡片宽高的比例。 */
 export const MARGIN = { x: 0.04, y: 0.06 };
-const CAMERA = 4;
+/** 相机距离是卡宽的多少倍（世界单位里卡高为 1）。按宽度算，横版翻面时才不会放大到出画布。 */
+const CAMERA = 5.6;
 const MAX_TILT = 0.2;
 
 export interface Textures {
@@ -94,7 +95,7 @@ class CardView implements View {
   ) {
     this.#context = context;
     context.configure({ device: gpu.device, format: gpu.format, alphaMode: 'premultiplied' });
-    this.#uniforms = gpu.device.createBuffer({ size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.#uniforms = gpu.device.createBuffer({ size: 128, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.#resize = new ResizeObserver(() => {
       // 观察开始时也会回调一次，尺寸没变就不用重建。
       if (!this.#stale && canvas.width === Math.round(canvas.clientWidth * (devicePixelRatio || 1))) return;
@@ -216,21 +217,27 @@ class CardView implements View {
   #writeUniforms(): void {
     const { width, height, radius, material } = this.card;
     const aspect = width / height;
-    const x = this.#rx.value;
-    const y = this.#ry.value + this.#turn.value;
+    // 横版翻到一半时边缘离相机近，会超出画布：翻面途中收起上下倾斜，并略微缩小。
+    const turn = this.#turn.value;
+    const wide = aspect > 1;
+    const x = this.#rx.value * (wide ? Math.cos(turn) ** 2 : 1);
+    const y = this.#ry.value + turn;
+    const s = wide ? 1 - 0.1 * Math.abs(Math.sin(turn)) : 1;
     const [cx, sx, cy, sy] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y)];
     // 先绕 Y 再绕 X，列主序。
     const data = new Float32Array([
-      cy, sx * sy, -cx * sy, 0,
-      0, cx, sx, 0,
-      sy, -sx * cy, cx * cy, 0,
+      s * cy, s * sx * sy, -s * cx * sy, 0,
+      0, s * cx, s * sx, 0,
+      s * sy, -s * sx * cy, s * cx * cy, 0,
       0, 0, 0, 1,
-      (aspect / 2) * (1 + 2 * MARGIN.x), 0.5 * (1 + 2 * MARGIN.y), CAMERA,
+      (aspect / 2) * (1 + 2 * MARGIN.x), 0.5 * (1 + 2 * MARGIN.y), CAMERA * aspect,
       Math.min(Math.hypot(x, this.#ry.value) / MAX_TILT, 1),
       material.holo, material.roughness, material.emissive, material.scanline,
       aspect, radius / height,
       material.pixelate ? width / material.pixelate : 0,
       material.pixelate ? height / material.pixelate : 0,
+      // 每条约 3 逻辑像素高。
+      (height * 150) / 448, 0, 0, 0,
     ]);
     this.gpu.device.queue.writeBuffer(this.#uniforms, 0, data);
   }
