@@ -18,8 +18,9 @@ const pngButton = $<HTMLButtonElement>('png');
 const jsonButton = $<HTMLButtonElement>('json');
 const snapshotBox = $<HTMLInputElement>('snapshot');
 
-// 库文件和本页部署在同一个目录。
-const scriptUrl = new URL('repo-card.js', location.href.replace(/[?#].*$/, '')).href;
+// 固定指向 GitHub Pages：官网还部署在 Vercel（含临时预览网址），
+// 从那里复制的代码也不能依赖一个可能消失的地址。换主站时改这里。
+const scriptUrl = 'https://honkinglin.github.io/repo-deck/repo-card.js';
 
 let state = readState(location.search);
 const themeIds = [...themes.keys()];
