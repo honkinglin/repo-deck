@@ -38,14 +38,14 @@
 | 属性 | 可选值 | 默认 |
 | --- | --- | --- |
 | `repo` | `owner/name` | |
-| `theme` | `holo`、`relic`、`pixel`、`ink`、`dither`、`toon`、`dream` | `holo` |
+| `theme` | `holo`、`relic`、`pixel`、`ink`、`dither`、`toon`、`dream`、`gilded` | `holo` |
 | `layout` | `wide`（横版，480×270）、`tall`（竖版，320×448） | `wide` |
 | `mode` | `2d`，关闭 3D | 能用 3D 就用 3D |
 | `data-src` | 快照文件的网址，见[请求额度](#请求额度) | |
 
 横版卡片的可用宽度不到 400 像素时会换成竖版，手机上也能看清文字。
 
-![竖版的 holo、relic、pixel、ink、dither、toon、dream 卡面](docs/images/themes.png)
+![竖版的 holo、relic、pixel、ink、dither、toon、dream、gilded 卡面](docs/images/themes.png)
 
 ### `<repo-deck>`
 

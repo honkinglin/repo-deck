@@ -98,6 +98,18 @@
   --cut: inset(0 round 18px);
   --nick: inset(0 round 11px);
 }
+[data-theme='gilded'] {
+  --mat: #6e1f2b;
+  --mat-deep: #511620;
+  --panel: #2c2d2b;
+  --well: #1a1b1a;
+  --edge: #d8b365;
+  --accent: #e6c375;
+  --print: rgb(230 195 117 / .16);
+  --pattern: radial-gradient(circle at 50% 100%, transparent 18px, var(--print) 18.5px 19.5px, transparent 20px 30px, var(--print) 30.5px 31.5px, transparent 32px) 0 0 / 64px 64px, radial-gradient(circle at 50% 100%, transparent 18px, var(--print) 18.5px 19.5px, transparent 20px 30px, var(--print) 30.5px 31.5px, transparent 32px) 32px 32px / 64px 64px;
+  --cut: polygon(0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px));
+  --nick: inset(0 round 1px);
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
