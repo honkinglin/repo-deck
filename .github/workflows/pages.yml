@@ -34,7 +34,8 @@ jobs:
           path: dist-site
 
   browser:
-    runs-on: ubuntu-latest
+    # Linux 版 Chrome 在没有显卡的机器上会中断 WebGPU 设备，3D 测试跑不起来。
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +45,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install chromium
       - run: pnpm test:e2e -c playwright.ci.config.ts
       - if: failure()
         uses: actions/upload-artifact@v4
