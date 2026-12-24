@@ -1,8 +1,9 @@
+import { BaseElement } from './base-element';
 import { loader, type ListResult, type LoadResult } from './data/loader';
 import { parseUser } from './data/repo-id';
 import { parseSnapshot } from './data/sanitize';
 import { parseLimit, parseSort, selectRepos } from './data/select';
-import type { CardStatus } from './data/types';
+import type { CardStatus, RepoSnapshot } from './data/types';
 import { RepoCardElement } from './element';
 
 const CSS = `
@@ -13,11 +14,12 @@ li { display: flex; justify-content: center; min-width: 0; }
 repo-card { width: 100%; max-width: 320px; }
 `;
 
-export class RepoDeckElement extends HTMLElement {
+export class RepoDeckElement extends BaseElement {
   static observedAttributes = ['user', 'data-src', 'theme', 'mode', 'limit', 'sort'];
 
   #list = document.createElement('ul');
   #cards = new Map<string, RepoCardElement>();
+  #repos: RepoSnapshot[] = [];
   #version = 0;
   #scheduled = false;
 
@@ -32,6 +34,11 @@ export class RepoDeckElement extends HTMLElement {
 
   connectedCallback(): void {
     this.#schedule();
+  }
+
+  /** 已取到的全部仓库（不受 limit 影响），可存成 deck.json 供 data-src 使用。 */
+  get snapshots(): readonly RepoSnapshot[] {
+    return this.#repos;
   }
 
   attributeChangedCallback(name: string, before: string | null, after: string | null): void {
@@ -61,6 +68,7 @@ export class RepoDeckElement extends HTMLElement {
     const version = ++this.#version;
     this.dataset.state = 'loading';
     this.#cards.clear();
+    this.#repos = [];
     this.#list.replaceChildren();
 
     const src = this.getAttribute('data-src');
@@ -79,6 +87,7 @@ export class RepoDeckElement extends HTMLElement {
   }
 
   #render({ status, repos, retryAt }: ListResult, user: string): Promise<unknown> {
+    this.#repos = repos;
     const selected = selectRepos(repos, parseSort(this.getAttribute('sort')), parseLimit(this.getAttribute('limit')));
     const results: LoadResult[] = selected.map((snapshot) => ({ status, snapshot, retryAt }));
 

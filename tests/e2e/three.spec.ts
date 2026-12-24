@@ -88,6 +88,39 @@ test.describe('WebGPU 可用', () => {
   });
 });
 
+test('3D 初始化期间到达的头像不会丢', async ({ page }) => {
+  // 拖慢适配器，让数据和头像先到。
+  await page.addInitScript(() => {
+    if (!navigator.gpu) return;
+    const original = navigator.gpu.requestAdapter.bind(navigator.gpu);
+    navigator.gpu.requestAdapter = async (options) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return original(options);
+    };
+  });
+  await page.goto('/');
+  test.skip(!(await page.evaluate(async () => Boolean(await navigator.gpu?.requestAdapter()))), '这台机器没有 WebGPU 适配器');
+  const target = page.locator(card);
+  await expect(target).toHaveAttribute('data-render', '3d');
+  await page.waitForTimeout(300);
+  const shot = (await target.screenshot()).toString('base64');
+  // 假头像中心是黄色菱形；占位图中心是深色底白字。
+  const [r, g, b] = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(image, 0, 0);
+    return [...ctx.getImageData(Math.round(image.width / 2), Math.round((image.height * 156) / 448), 1, 1).data];
+  }, shot);
+  expect(r).toBeGreaterThan(200);
+  expect(g).toBeGreaterThan(150);
+  expect(b).toBeLessThan(120);
+});
+
 for (const [name, script] of [
   ['没有 navigator.gpu', () => Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined })],
   ['拿不到适配器', () => void (navigator.gpu.requestAdapter = async () => null)],
@@ -113,4 +146,55 @@ test('mode="2d" 的页面不下载 3D 模块', async ({ page }) => {
   await expect(page.locator(card)).toHaveAttribute('data-state', 'ready');
   await page.waitForTimeout(500);
   expect(requests.filter((url) => url.includes('render3d'))).toEqual([]);
+});
+
+test('离屏的卡释放显存，滚回来恢复原样', async ({ page }) => {
+  // 统计还没销毁的纹理数。
+  await page.addInitScript(() => {
+    const w = window as unknown as { textures: number };
+    w.textures = 0;
+    if (!('GPUDevice' in window)) return;
+    const create = GPUDevice.prototype.createTexture;
+    GPUDevice.prototype.createTexture = function (descriptor) {
+      const texture = create.call(this, descriptor);
+      const destroy = texture.destroy.bind(texture);
+      let alive = true;
+      w.textures++;
+      texture.destroy = () => {
+        if (alive) w.textures--;
+        alive = false;
+        return destroy();
+      };
+      return texture;
+    };
+  });
+  const warnings: string[] = [];
+  page.on('console', (m) => m.type() === 'warning' && warnings.push(m.text()));
+  await page.goto('/');
+  test.skip(!(await page.evaluate(async () => Boolean(await navigator.gpu?.requestAdapter()))), '这台机器没有 WebGPU 适配器');
+  const target = page.locator(card);
+  await expect(target).toHaveAttribute('data-render', '3d');
+
+  await target.locator('button').click();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(1500);
+  const before = await target.screenshot();
+  const size = () => target.locator('canvas.gl').evaluate((c) => (c as HTMLCanvasElement).width);
+  expect(await size()).toBeGreaterThan(300);
+
+  // 来回滚两趟，纹理数不能越积越多。
+  const counts: number[] = [];
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(size).toBe(1);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(size).toBeGreaterThan(300);
+    await page.waitForTimeout(800);
+    counts.push(await page.evaluate(() => (window as unknown as { textures: number }).textures));
+  }
+  expect(counts[1]).toBe(counts[0]);
+  await expect(target).toHaveAttribute('data-render', '3d');
+  // 翻到背面的状态也要保留。
+  expect((await target.screenshot()).equals(before)).toBe(true);
+  expect(warnings).toEqual([]);
 });

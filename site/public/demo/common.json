@@ -1,0 +1,14 @@
+{
+ "owner": "vitejs",
+ "name": "vite-benchmark",
+ "url": "https://github.com/vitejs/vite-benchmark",
+ "description": "Benchmark tool for vitejs/vite",
+ "homepage": null,
+ "language": "JavaScript",
+ "stars": 79,
+ "forks": 7,
+ "openIssues": 2,
+ "license": "MIT",
+ "pushedAt": "2023-06-29T06:55:51Z",
+ "avatarUrl": "https://avatars.githubusercontent.com/u/65625612?v=4"
+}

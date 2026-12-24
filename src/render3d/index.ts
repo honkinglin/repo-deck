@@ -117,8 +117,21 @@ class CardView implements View {
   }
 
   setVisible(visible: boolean): void {
+    if (this.#dead) return;
     this.#visible = visible;
-    if (visible) wake(this);
+    if (!visible) return this.#sleep();
+    // 已经盖住平面版的卡要马上补画，等下一帧会空白一下。
+    if (this.#ready && this.#stale) this.render(0);
+    wake(this);
+  }
+
+  /** 离开屏幕：放掉纹理、网格和画布缓冲，只留翻面和倾斜状态，回来时重建。 */
+  #sleep(): void {
+    queue.delete(this);
+    this.#release();
+    this.#stale = true;
+    this.canvas.width = 1;
+    this.canvas.height = 1;
   }
 
   pointer(point: { x: number; y: number } | null): void {
@@ -150,8 +163,10 @@ class CardView implements View {
     for (const texture of this.#textures) texture.destroy();
     this.#textures = [];
     this.#vertices?.destroy();
+    this.#vertices = null;
     this.#msaa?.destroy();
     this.#msaa = null;
+    this.#bind = null;
   }
 
   /** 按当前尺寸重建网格和纹理。布局还没有尺寸时返回 false。 */

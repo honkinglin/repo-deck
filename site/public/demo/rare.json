@@ -1,0 +1,14 @@
+{
+ "owner": "vitejs",
+ "name": "vite-plugin-react-swc",
+ "url": "https://github.com/vitejs/vite-plugin-react-swc",
+ "description": "Speed up your Vite dev server with SWC",
+ "homepage": null,
+ "language": "TypeScript",
+ "stars": 956,
+ "forks": 76,
+ "openIssues": 7,
+ "license": "MIT",
+ "pushedAt": "2025-07-24T07:37:53Z",
+ "avatarUrl": "https://avatars.githubusercontent.com/u/65625612?v=4"
+}

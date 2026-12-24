@@ -1,0 +1,14 @@
+{
+ "owner": "vitejs",
+ "name": "devtools",
+ "url": "https://github.com/vitejs/devtools",
+ "description": "DevTools Framework for the Vite Ecosystem. ",
+ "homepage": "https://devtools.vite.dev/",
+ "language": "TypeScript",
+ "stars": 1228,
+ "forks": 97,
+ "openIssues": 41,
+ "license": "MIT",
+ "pushedAt": "2026-12-24T04:48:55Z",
+ "avatarUrl": "https://avatars.githubusercontent.com/u/65625612?v=4"
+}

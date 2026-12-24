@@ -3,13 +3,13 @@ import { toCardData } from './data/card-data';
 import { loader, type LoadResult } from './data/loader';
 import { parseRepoId, type RepoId } from './data/repo-id';
 import { parseSnapshot } from './data/sanitize';
-import type { CardData } from './data/types';
+import type { CardData, RepoSnapshot } from './data/types';
 import { paint, renderCard } from './render2d';
 import type { Card3D, View } from './render3d';
 import { defaultTheme, themes } from './themes';
 import { failureText, fullName } from './themes/status-text';
 import type { Theme } from './themes/types';
-
+import { BaseElement } from './base-element';
 
 const CSS = `
 :host { display: inline-block; width: 320px; max-width: 100%; vertical-align: top; }
@@ -58,13 +58,14 @@ function describe(d: CardData): string {
     .join(', ');
 }
 
-export class RepoCardElement extends HTMLElement {
+export class RepoCardElement extends BaseElement {
   static observedAttributes = ['repo', 'data-src', 'theme', 'mode'];
 
   #link = document.createElement('a');
   #canvas = document.createElement('canvas');
   #text = document.createElement('span');
   #data: CardData | null = null;
+  #snapshot: RepoSnapshot | null = null;
   #version = 0;
   #scheduled = false;
   #resolution: MediaQueryList | null = null;
@@ -151,6 +152,11 @@ export class RepoCardElement extends HTMLElement {
     if (version === this.#version) this.dataset.state = 'ready';
   }
 
+  /** 当前仓库的快照，可存成 card.json 供 data-src 使用；没有数据时为 null。 */
+  get snapshot(): RepoSnapshot | null {
+    return this.#snapshot;
+  }
+
   /** 导出卡面 PNG（不含 CSS 倾斜和高光）。数据还没到时拒绝。 */
   async exportPNG(scale = 2): Promise<Blob> {
     if (!this.#data) throw new Error('The card has not finished loading');
@@ -201,6 +207,7 @@ export class RepoCardElement extends HTMLElement {
     if (this.#preset) return;
     const version = ++this.#version;
     this.#data = null;
+    this.#snapshot = null;
     this.#link.removeAttribute('href');
     this.#prepare();
 
@@ -224,6 +231,7 @@ export class RepoCardElement extends HTMLElement {
     const order = ++this.#latest;
     const { snapshot, status, retryAt } = result;
     if (linked) this.#link.href = snapshot.url;
+    this.#snapshot = status === 'ok' || status === 'stale' ? snapshot : null;
     this.#apply(toCardData(snapshot, status, this.#data?.avatar ?? null, retryAt));
     const avatar = await loadAvatar(snapshot.avatarUrl);
     // 旧数据的头像晚到时，不能盖掉新数据。
@@ -296,7 +304,11 @@ export class RepoCardElement extends HTMLElement {
         lost: () => this.#stop3d(),
       });
       if (epoch !== this.#epoch) view?.destroy();
-      else if (view) this.#view = view;
+      else if (view) {
+        this.#view = view;
+        // 初始化期间头像或主题可能已经变了，换成最新的。
+        view.update(this.#card3d());
+      }
       else canvas.remove();
     } catch (error) {
       console.warn('[repo-deck] 3D 版加载失败', error);

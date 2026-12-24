@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="holo">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RepoDeck：把 GitHub 仓库做成收藏卡</title>
+    <meta name="description" content="填一个 GitHub 仓库，挑一种卡面，把两行代码贴进你的网站。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='10' height='14' rx='2' fill='%2316182e'/%3E%3Cpath d='M8 4l3 4-3 4-3-4z' fill='%23bfc6f5'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="stage">
+      <header class="bar">
+        <span class="wordmark">RepoDeck</span>
+        <a href="https://github.com/honkinglin/repo-deck">GitHub 源码</a>
+      </header>
+      <main class="hero">
+        <div class="intro">
+          <div>
+          <h1>把仓库<br />做成收藏卡</h1>
+          <p class="lead">填一个 GitHub 仓库，挑一种卡面，<br />把两行代码贴进你的网站。</p>
+          </div>
+          <form id="form">
+            <label for="target">仓库或用户名</label>
+            <div class="entry">
+              <input id="target" name="target" type="text" placeholder="owner/repo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint error" />
+              <button type="submit">生成</button>
+            </div>
+            <p id="error" role="alert" hidden>看不懂这个输入。请填 owner/repo，或者只填用户名。</p>
+            <p id="hint">只填用户名，会得到一面展示墙。</p>
+            <fieldset>
+              <legend>卡面</legend>
+              <div id="themes" class="segments"></div>
+            </fieldset>
+            <div id="deck-options" class="pair" hidden>
+              <div>
+                <label for="sort">排序</label>
+                <select id="sort" name="sort">
+                  <option value="stars">Star 数</option>
+                  <option value="pushed">最近推送</option>
+                  <option value="name">名称</option>
+                </select>
+              </div>
+              <div>
+                <label for="limit">最多显示</label>
+                <input id="limit" name="limit" type="number" min="1" max="100" />
+              </div>
+            </div>
+          </form>
+        </div>
+        <section id="fan" aria-label="卡片预览"></section>
+      </main>
+      <section id="wall" aria-label="展示墙预览" hidden></section>
+    </div>
+
+    <section class="take band">
+      <div>
+        <h2>放进你的网站</h2>
+        <p>复制到页面里想显示卡片的位置就行，不用安装，也不用申请令牌。</p>
+        <fieldset>
+          <legend>显示方式</legend>
+          <div class="segments">
+            <label><input type="radio" name="mode" value="auto" form="form" /><span>自动</span></label>
+            <label><input type="radio" name="mode" value="2d" form="form" /><span>平面</span></label>
+            <label><input type="radio" name="mode" value="3d" form="form" /><span>3D</span></label>
+          </div>
+          <p id="mode-hint" class="note" hidden>当前浏览器不支持 WebGPU，这里显示的是平面版。</p>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="snapshot" />使用快照文件，不访问 GitHub API</label>
+        <p id="snapshot-hint" class="note" hidden></p>
+      </div>
+      <div class="code">
+        <pre tabindex="0" aria-label="嵌入代码"><code id="code"></code></pre>
+        <div class="actions">
+          <button type="button" id="copy">复制代码</button>
+          <button type="button" id="png">导出 PNG</button>
+          <button type="button" id="json">下载快照</button>
+          <p id="status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rarity band">
+      <h2>Star 越多，边框越亮</h2>
+      <p>右上角的宝石和边框颜色分四档，由仓库的 Star 数决定。</p>
+      <ol>
+        <li><repo-card data-src="./demo/common.json" mode="2d"></repo-card><p><b>1 颗</b>不到 100 Star</p></li>
+        <li><repo-card data-src="./demo/rare.json" mode="2d"></repo-card><p><b>2 颗</b>100 Star 起</p></li>
+        <li><repo-card data-src="./demo/epic.json" mode="2d"></repo-card><p><b>3 颗</b>1,000 Star 起</p></li>
+        <li><repo-card data-src="./demo/legendary.json" mode="2d"></repo-card><p><b>4 颗</b>10,000 Star 起</p></li>
+      </ol>
+    </section>
+
+    <section class="facts band">
+      <h2>放心嵌入</h2>
+      <dl>
+        <div><dt>没有服务器</dt><dd>卡片在访客的浏览器里直接读取 GitHub 公开数据，不经过我们，也不做统计。</dd></div>
+        <div><dt>省着用 GitHub 额度</dt><dd>GitHub 每小时给每个 IP 60 次匿名请求。卡片会缓存 6 小时，额度用完时继续显示旧数据；访问量大的网站可以改用快照文件。</dd></div>
+        <div><dt>没有 WebGPU 也能看</dt><dd>浏览器不支持 3D 时，自动换成同一张卡面的平面版。</dd></div>
+      </dl>
+      <button type="button" id="again">做一张自己的卡</button>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

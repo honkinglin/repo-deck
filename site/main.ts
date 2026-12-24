@@ -1,0 +1,230 @@
+import type { RepoCardElement, RepoDeckElement } from '../src';
+import '../src';
+import { parseLimit, parseSort } from '../src/data/select';
+import { themes } from '../src/themes';
+import { attributes, embedCode, parseTarget, readState, snapshotFile, writeState, type Mode } from './state';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+/** 访客还没输入时展示的例子。数据是打包好的快照，不消耗访客的 GitHub 额度。 */
+const EXAMPLE = 'vitejs/vite';
+
+const form = $<HTMLFormElement>('form');
+const target = $<HTMLInputElement>('target');
+const fan = $('fan');
+const wall = $('wall');
+const status = $('status');
+const pngButton = $<HTMLButtonElement>('png');
+const jsonButton = $<HTMLButtonElement>('json');
+const snapshotBox = $<HTMLInputElement>('snapshot');
+
+// 库文件和本页部署在同一个目录。
+const scriptUrl = new URL('repo-card.js', location.href.replace(/[?#].*$/, '')).href;
+
+let state = readState(location.search);
+const themeIds = [...themes.keys()];
+
+/** 同一个仓库的三种卡面，一种主题一张。 */
+const slots = themeIds.map((id) => {
+  const slot = document.createElement('div');
+  slot.className = 'slot';
+  slot.dataset.card = id;
+  // 只是单选框的鼠标捷径，键盘和读屏用户用单选框。
+  const pick = document.createElement('button');
+  pick.type = 'button';
+  pick.className = 'pick';
+  pick.tabIndex = -1;
+  pick.setAttribute('aria-hidden', 'true');
+  pick.addEventListener('click', () => update({ theme: id }));
+  slot.append(pick);
+  fan.append(slot);
+
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  const name = document.createElement('span');
+  input.type = 'radio';
+  input.name = 'theme';
+  input.value = id;
+  name.textContent = id;
+  label.append(input, name);
+  $('themes').append(label);
+  return { id, slot };
+});
+
+/** 当前选中的卡，或整面展示墙。复制、导出都针对它。 */
+let current: RepoCardElement | RepoDeckElement | null = null;
+const watcher = new MutationObserver(updateButtons);
+
+const shown = () => (state.target ? state : { ...state, target: EXAMPLE });
+
+function setAttributes(element: HTMLElement, wanted: Map<string, string>): void {
+  for (const name of ['repo', 'user', 'theme', 'mode', 'sort', 'limit', 'data-src']) {
+    const value = wanted.get(name);
+    if (value === undefined) element.removeAttribute(name);
+    else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+  }
+}
+
+function renderFan(rebuild: boolean): void {
+  const front = themeIds.indexOf(state.theme);
+  slots.forEach(({ id, slot }, i) => {
+    const offset = (i - front + themeIds.length) % themeIds.length;
+    slot.dataset.pos = offset === 0 ? 'front' : offset === 1 ? 'right' : 'left';
+
+    let card = slot.querySelector('repo-card') as RepoCardElement | null;
+    if (rebuild || !card) {
+      card?.remove();
+      card = document.createElement('repo-card') as RepoCardElement;
+    }
+    const wanted = new Map(attributes({ ...shown(), theme: id }));
+    if (!state.target) wanted.set('data-src', './demo/legendary.json');
+    setAttributes(card, wanted);
+    if (!card.isConnected) slot.prepend(card);
+    // 后面两张只是陪衬，不进入 Tab 顺序，也不重复朗读。
+    card.inert = offset !== 0;
+    if (offset === 0) current = card;
+  });
+  if (rebuild) deal();
+}
+
+/** 先收拢成一叠，再摊开。 */
+function deal(): void {
+  fan.classList.add('gathered');
+  void fan.offsetWidth;
+  requestAnimationFrame(() => fan.classList.remove('gathered'));
+}
+
+function renderWall(rebuild: boolean): void {
+  let deck = wall.querySelector('repo-deck') as RepoDeckElement | null;
+  if (rebuild || !deck) {
+    deck?.remove();
+    deck = document.createElement('repo-deck') as RepoDeckElement;
+  }
+  setAttributes(deck, new Map(attributes(state)));
+  if (!deck.isConnected) wall.append(deck);
+  current = deck;
+}
+
+/** 目标变了才重建元素；其他选项只改属性，不会重新请求。 */
+function render(rebuild: boolean): void {
+  history.replaceState(null, '', `${location.pathname}${writeState(state)}`);
+  const isDeck = state.kind === 'deck';
+  document.documentElement.dataset.theme = state.theme;
+  $('stage').classList.toggle('is-deck', isDeck);
+
+  target.value = state.target;
+  (form.elements.namedItem('theme') as RadioNodeList).value = state.theme;
+  (form.elements.namedItem('mode') as RadioNodeList).value = state.mode;
+  $<HTMLSelectElement>('sort').value = state.sort;
+  $<HTMLInputElement>('limit').value = String(state.limit);
+  snapshotBox.checked = state.snapshot;
+  $('deck-options').hidden = !isDeck;
+  $('mode-hint').hidden = state.mode !== '3d' || 'gpu' in navigator;
+  pngButton.hidden = isDeck;
+  fan.hidden = isDeck;
+  wall.hidden = !isDeck;
+
+  // 看不见的那一边拆掉，不占显存。
+  if (isDeck) {
+    for (const { slot } of slots) slot.querySelector('repo-card')?.remove();
+    renderWall(rebuild);
+  } else {
+    wall.replaceChildren();
+    renderFan(rebuild);
+  }
+  watcher.disconnect();
+  watcher.observe(current!, { attributeFilter: ['data-state'] });
+
+  $('code').textContent = embedCode(shown(), scriptUrl);
+  const hint = $('snapshot-hint');
+  hint.hidden = !state.snapshot;
+  hint.textContent = `点“下载快照”，把 ${snapshotFile(state)} 放到网页同一目录。数据不会自动更新，需要时重新下载。`;
+  status.textContent = '';
+  updateButtons();
+}
+
+function update(change: Partial<typeof state>): void {
+  state = { ...state, ...change };
+  render(false);
+}
+
+function snapshotData(): unknown {
+  if (!current) return null;
+  if ('snapshots' in current) return current.snapshots.length ? current.snapshots : null;
+  return current.snapshot;
+}
+
+function updateButtons(): void {
+  const ready = current?.dataset.state === 'ready';
+  pngButton.disabled = !ready;
+  jsonButton.disabled = !ready || !snapshotData();
+}
+
+function download(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const parsed = parseTarget(target.value);
+  target.setAttribute('aria-invalid', String(!parsed));
+  $('error').hidden = Boolean(parsed);
+  if (!parsed) return target.focus();
+  state = { ...state, ...parsed };
+  render(true);
+});
+
+// “显示方式”在表单外面，用 form 属性关联，所以在 document 上监听。
+document.addEventListener('change', (event) => {
+  const field = event.target as HTMLInputElement;
+  if (field === snapshotBox) return update({ snapshot: snapshotBox.checked });
+  if (field === target || field.form !== form) return;
+  const data = new FormData(form);
+  update({
+    theme: String(data.get('theme')),
+    mode: String(data.get('mode')) as Mode,
+    sort: parseSort(String(data.get('sort'))),
+    limit: parseLimit(String(data.get('limit'))),
+  });
+});
+
+$('again').addEventListener('click', () => {
+  target.focus({ preventScroll: true });
+  target.select();
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+});
+
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('code').textContent!);
+    status.textContent = '已复制代码。';
+  } catch {
+    getSelection()?.selectAllChildren($('code'));
+    status.textContent = '浏览器不允许自动复制，已选中代码，请手动复制。';
+  }
+});
+
+pngButton.addEventListener('click', async () => {
+  if (!current || !('exportPNG' in current)) return;
+  try {
+    download(await current.exportPNG(3), `${shown().target.replace('/', '-')}-${state.theme}.png`);
+    status.textContent = '已导出 PNG（平面版卡面）。';
+  } catch {
+    status.textContent = '导出失败，请刷新后重试。';
+  }
+});
+
+jsonButton.addEventListener('click', () => {
+  const data = snapshotData();
+  if (!data) return;
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), snapshotFile(state));
+  status.textContent = `已下载 ${snapshotFile(state)}。`;
+});
+
+render(true);

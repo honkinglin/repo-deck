@@ -41,8 +41,8 @@ fn fs(in: V) -> @location(0) vec4f {
   if (u.card.z > 0.0) { lit = (floor(in.uv * u.card.zw) + 0.5) / u.card.zw; }
 
   // 采样要在统一控制流里做，先全部取出来。
-  let front = textureSample(face, samp, uv).rgb;
-  let rear = textureSample(back, samp, uv).rgb;
+  let frontTexel = textureSample(face, samp, uv);
+  let rearTexel = textureSample(back, samp, uv);
   let m = textureSample(mask, samp, uv).rgb;
   // 侧边取卡面边框的颜色。
   let rim = textureSample(face, samp, clamp(in.uv, vec2f(0.012), vec2f(0.988))).rgb;
@@ -57,7 +57,8 @@ fn fs(in: V) -> @location(0) vec4f {
   }
 
   let isBack = in.side > 0.5;
-  var color = select(front, rear, isBack);
+  let texel = select(frontTexel, rearTexel, isBack);
+  var color = texel.rgb;
   let props = select(m, vec3f(0.45, 0.0, 0.5), isBack);
 
   // 彩虹镭射：相位随视角变化。静止时很淡。
@@ -81,6 +82,7 @@ fn fs(in: V) -> @location(0) vec4f {
   color += color * props.g * u.material.z;
   color *= 1.0 - u.material.w * step(0.5, fract(in.uv.y * 150.0));
 
-  return vec4f(color, 1.0);
+  // 卡面透明的地方保持透明（例如像素主题的缺角）。画布用预乘 alpha。
+  return vec4f(clamp(color, vec3f(0.0), vec3f(1.0)) * texel.a, texel.a);
 }
 `;
