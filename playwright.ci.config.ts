@@ -6,5 +6,17 @@ export default {
   forbidOnly: true,
   ignoreSnapshots: true,
   retries: 1,
-  use: { ...base.use, launchOptions: { args: ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] } },
+  use: {
+    ...base.use,
+    launchOptions: {
+      args: [
+        '--enable-unsafe-webgpu',
+        '--use-webgpu-adapter=swiftshader',
+        // Linux 上 WebGPU 画布要靠 Vulkan 显示到页面，默认没有打开。
+        '--enable-features=Vulkan',
+        '--use-vulkan=swiftshader',
+        '--disable-vulkan-surface',
+      ],
+    },
+  },
 };
