@@ -4,7 +4,7 @@ struct Uniforms {
   view: vec4f,      // 画布半宽、半高（世界单位），相机距离，当前倾斜量 0..1
   material: vec4f,  // holo, roughness, emissive, scanline
   card: vec4f,      // 宽高比，圆角（以高为 1），像素化块数（横、纵，0 表示关闭）
-  extra: vec4f,     // 扫描线条数，其余未用
+  extra: vec4f,     // 扫描线条数，碎金强度，其余未用
 }
 
 @group(0) @binding(0) var<uniform> u: Uniforms;
@@ -79,6 +79,12 @@ fn fs(in: V) -> @location(0) vec4f {
   let p = abs((lit - 0.5) * size) - (size * 0.5 - u.card.y);
   let inside = -(length(max(p, vec2f(0.0))) + min(max(p.x, p.y), 0.0) - u.card.y);
   color += vec3f(1.0 - smoothstep(0.0, 0.018, inside)) * (0.08 + 0.4 * tilt);
+
+  // 碎金：每个小格当成朝向不同的金箔，转动时轮流闪。只在正面。
+  let cell = floor(in.uv * size * 70.0);
+  let jitter = fract(sin(vec2f(dot(cell, vec2f(127.1, 311.7)), dot(cell, vec2f(269.5, 183.3)))) * 43758.5453) - 0.5;
+  let glint = pow(max(dot(normalize(n + vec3f(jitter, 0.0)), half), 0.0), 60.0);
+  color = mix(color, vec3f(1.0, 0.83, 0.32), glint * u.extra.y * select(m.r, 0.0, isBack));
 
   color += color * props.g * u.material.z;
   color *= 1.0 - u.material.w * step(0.5, fract(in.uv.y * u.extra.x));

@@ -58,5 +58,5 @@ export function polygon(ctx: CanvasRenderingContext2D, cx: number, cy: number, r
   ctx.closePath();
 }
 
-/** 遮罩颜色：R 镭射，G 自发光，B 粗糙度。 */
+/** 遮罩颜色：R 镭射或碎金，G 自发光，B 粗糙度。 */
 export const mask = (holo: number, glow: number, rough: number) => `rgb(${holo} ${glow} ${rough})`;

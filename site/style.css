@@ -48,6 +48,18 @@
   --cut: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
   --nick: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
 }
+[data-theme='ink'] {
+  --mat: #46504d;
+  --mat-deep: #353d3b;
+  --panel: #232827;
+  --well: #141817;
+  --edge: #cfc5ac;
+  --accent: #f29a7e;
+  --print: rgb(255 255 255 / .1);
+  --pattern: repeating-radial-gradient(ellipse 100% 30% at 50% 62%, transparent 0 9%, var(--print) 9% 9.4%);
+  --cut: inset(0 round 3px);
+  --nick: inset(0 round 2px);
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -105,8 +117,8 @@ input::placeholder { color: rgb(245 244 255 / .6); }
 #hint { margin-top: 6px; }
 #error { margin-top: 6px; font-size: 13px; color: #ffb9ac; }
 
-/* 选主题：三张小卡背，选中的抽高一截 */
-#themes { display: flex; gap: 14px; padding-top: 6px; }
+/* 选主题：一排小卡背，放不下就换行，选中的抽高一截 */
+#themes { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 6px; }
 #themes label { position: relative; display: grid; justify-items: center; gap: 6px; cursor: pointer; }
 #themes input, .segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
 #themes canvas { width: 56px; height: auto; border-radius: 4px; opacity: .8; transition: transform .18s, opacity .18s; }

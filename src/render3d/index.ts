@@ -237,7 +237,7 @@ class CardView implements View {
       material.pixelate ? width / material.pixelate : 0,
       material.pixelate ? height / material.pixelate : 0,
       // 每条约 3 逻辑像素高。
-      (height * 150) / 448, 0, 0, 0,
+      (height * 150) / 448, material.glitter ?? 0, 0, 0,
     ]);
     this.gpu.device.queue.writeBuffer(this.#uniforms, 0, data);
   }

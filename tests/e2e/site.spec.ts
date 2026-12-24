@@ -192,3 +192,19 @@ test('默认英文；切到中文后网址、文案同步，不重新加载卡�
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(calls).toEqual(['/repos/demo-user/normal']);
 });
+
+test('牌桌只摆当前主题和前后各一张，换主题时跟着轮换', async ({ page }) => {
+  await stub(page);
+  await page.goto(`${SITE}?mode=2d`);
+  const shown = () => page.locator('.slot[data-pos]').evaluateAll((all) => all.map((s) => `${(s as HTMLElement).dataset.pos} ${(s as HTMLElement).dataset.card}`).sort());
+  await expect(page.locator(FRONT)).toHaveAttribute('data-state', 'ready');
+  expect(await shown()).toEqual(['front holo', 'left ink', 'right relic']);
+  await expect(page.locator('#fan repo-card')).toHaveCount(3);
+
+  await page.getByRole('radio', { name: 'pixel' }).check();
+  expect(await shown()).toEqual(['front pixel', 'left relic', 'right ink']);
+  await expect(page.locator('#fan repo-card')).toHaveCount(3);
+  await page.getByRole('radio', { name: 'ink' }).check();
+  await expect(page.locator(FRONT)).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('#code')).toContainText('theme="ink"');
+});

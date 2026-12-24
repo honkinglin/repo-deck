@@ -12,6 +12,8 @@ export interface Material {
   pixelate: number;
   /** 扫描线强度 0..1 */
   scanline: number;
+  /** 碎金闪光强度 0..1，乘以遮罩的 R 通道。不写就是没有 */
+  glitter?: number;
 }
 
 /** M3 定稿前接口不稳定。 */
@@ -25,7 +27,7 @@ export interface Theme {
   drawFace(ctx: CanvasRenderingContext2D, d: CardData): void;
   /** 卡背，同样按 size 画 */
   drawBack(ctx: CanvasRenderingContext2D, d: CardData): void;
-  /** 特效遮罩：R 镭射，G 自发光，B 粗糙度。文字区域的镭射要弱。 */
+  /** 特效遮罩：R 镭射或碎金，G 自发光，B 粗糙度。文字区域的镭射要弱。 */
   drawMask(ctx: CanvasRenderingContext2D, d: CardData): void;
   /** 横版。没有横版的主题仍显示竖版。 */
   wide?: Theme;

@@ -31,7 +31,7 @@ let state = readState(location.search);
 /** 主题按钮上的小卡背，用主题自己的画法。 */
 const sample = toCardData(parseSnapshot({ stars: 10_000 }, { owner: 'repo', name: 'deck' }), 'ok', null, null);
 
-/** 同一个仓库的三种卡面，一种主题一张。 */
+/** 每种主题一个位置。牌桌只摆当前主题和它前后各一张，其余的收起来，不占显存。 */
 const slots = themeIds.map((id) => {
   const slot = document.createElement('div');
   slot.className = 'slot';
@@ -89,7 +89,14 @@ function renderFan(rebuild: boolean): void {
   fan.classList.toggle('wide', state.wide);
   slots.forEach(({ id, slot }, i) => {
     const offset = (i - front + themeIds.length) % themeIds.length;
-    slot.dataset.pos = offset === 0 ? 'front' : offset === 1 ? 'right' : 'left';
+    const pos = offset === 0 ? 'front' : offset === 1 ? 'right' : offset === themeIds.length - 1 ? 'left' : null;
+    slot.hidden = !pos;
+    if (!pos) {
+      delete slot.dataset.pos;
+      slot.querySelector('repo-card')?.remove();
+      return;
+    }
+    slot.dataset.pos = pos;
 
     let card = slot.querySelector('repo-card') as RepoCardElement | null;
     if (rebuild || !card) {
