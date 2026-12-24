@@ -1,3 +1,5 @@
+import './stub';
+import '../src';
 import { fixtures } from '../fixtures';
 
 const list = document.querySelector('#cards')!;
@@ -9,9 +11,9 @@ for (const fixture of fixtures) {
   const title = document.createElement('h2');
   title.textContent = `${fixture.label} · ${fixture.response.status}`;
 
-  const raw = document.createElement('pre');
-  raw.textContent = JSON.stringify(fixture.response.body, null, 2);
+  const card = document.createElement('repo-card');
+  card.setAttribute('repo', fixture.repo);
 
-  item.append(title, raw);
+  item.append(title, card);
   list.append(item);
 }

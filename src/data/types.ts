@@ -25,4 +25,6 @@ export interface CardData extends Omit<RepoSnapshot, 'avatarUrl'> {
   avatar: ImageBitmap | null;
   rarity: Rarity;
   seed: number;
+  /** 限流时，额度恢复的时间（毫秒时间戳）。 */
+  retryAt: number | null;
 }

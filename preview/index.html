@@ -7,15 +7,13 @@
     <style>
       :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
       body { margin: 24px; }
-      #cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); padding: 0; list-style: none; }
-      #cards li { border: 1px solid #8886; border-radius: 12px; padding: 12px; min-width: 0; }
-      h2 { font-size: 15px; margin: 0 0 8px; }
-      pre { margin: 0; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+      #cards { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); padding: 0; list-style: none; }
+      #cards li { min-width: 0; }
+      h2 { font-size: 14px; margin: 0 0 8px; }
     </style>
   </head>
   <body>
     <h1>RepoDeck fixture 预览</h1>
-    <p>M0：这里先显示每个 fixture 的原始数据。M1 起换成真正的卡片。</p>
     <ul id="cards"></ul>
     <script type="module" src="./main.ts"></script>
   </body>
