@@ -97,4 +97,4 @@
 
 ## 许可证
 
-[MIT](LICENSE)。官网使用的字体 [Anybody](https://fontsource.org/fonts/anybody) 单独采用 SIL Open Font License 1.1。
+[MIT](LICENSE)。官网使用的字体 [Chakra Petch](https://fontsource.org/fonts/chakra-petch) 单独采用 [SIL Open Font License 1.1](site/public/OFL.txt)。

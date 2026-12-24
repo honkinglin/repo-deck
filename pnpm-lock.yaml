@@ -8,7 +8,7 @@ importers:
 
   .:
     devDependencies:
-      '@fontsource-variable/anybody':
+      '@fontsource/chakra-petch':
         specifier: ^5.3.1
         version: 5.3.1
       '@playwright/test':
@@ -26,8 +26,8 @@ importers:
 
 packages:
 
-  '@fontsource-variable/anybody@5.3.1':
-    resolution: {integrity: sha512-xS8yhGWXhaO8YURvQYuAni0oiss0MwoPn2ipppUNvQt+di0MoByCKxP2nBvFwPc78iQcYnNL8TT0XmJHaCdc5w==}
+  '@fontsource/chakra-petch@5.3.1':
+    resolution: {integrity: sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -585,7 +585,7 @@ packages:
 
 snapshots:
 
-  '@fontsource-variable/anybody@5.3.1': {}
+  '@fontsource/chakra-petch@5.3.1': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 

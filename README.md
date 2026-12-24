@@ -97,4 +97,4 @@ You need Node.js 22.12 or later and pnpm.
 
 ## License
 
-[MIT](LICENSE). The website uses the [Anybody](https://fontsource.org/fonts/anybody) typeface, which has its own license, the SIL Open Font License 1.1.
+[MIT](LICENSE). The website uses the [Chakra Petch](https://fontsource.org/fonts/chakra-petch) typeface, which has its own license, the [SIL Open Font License 1.1](site/public/OFL.txt).
