@@ -3,7 +3,7 @@ export type Lang = 'en' | 'zh';
 /** 页面固定文案的中文。英文就写在 index.html 里，不重复一份；键对应 data-i18n 和 data-i18n-label。 */
 export const zh: Record<string, string> = {
   title: 'RepoDeck：把 GitHub 仓库做成收藏卡',
-  headline: '把仓库\n做成收藏卡',
+  headline: '把仓库做成收藏卡',
   lead: '填一个 GitHub 仓库，挑一种卡面，把两行代码贴进你的网站。',
   target: '仓库或用户名',
   create: '生成',

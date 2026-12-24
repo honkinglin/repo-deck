@@ -5,46 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-i18n="title">RepoDeck: turn GitHub repos into collectible cards</title>
     <meta name="description" content="Enter a GitHub repo, pick a theme, and paste two lines of code into your site." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='10' height='14' rx='2' fill='%2316182e'/%3E%3Cpath d='M8 4l3 4-3 4-3-4z' fill='%23bfc6f5'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <div id="stage">
       <header class="bar">
-        <span class="wordmark">RepoDeck</span>
+        <span class="wordmark"><img src="./logo.svg" alt="" width="32" height="32" />RepoDeck</span>
         <nav>
-          <a id="language" href="?lang=zh" lang="zh-CN">中文</a>
-          <a href="https://github.com/honkinglin/repo-deck">GitHub</a>
+          <a id="language" href="?lang=zh" lang="zh-CN" aria-label="中文" title="中文">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.500h12M8 2.500v3M11.500 5.500C10.500 10 7 13.500 2.500 15.500M4.500 5.500C5.500 9 8 12 11.500 13.800M12 21.500 16.750 10.500 21.500 21.500M13.700 17.800h6.100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+          <a href="https://github.com/honkinglin/repo-deck" aria-label="GitHub" title="GitHub">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.290 6.530 5.470 7.590.4.070.55-.17.55-.38 0-.19-.01-.82-.01-1.490-2.010.37-2.530-.49-2.690-.94-.09-.23-.48-.94-.82-1.130-.28-.15-.68-.52-.01-.53.63-.01 1.080.58 1.230.82.72 1.210 1.870.87 2.330.66.070-.52.28-.87.51-1.070-1.780-.2-3.640-.89-3.640-3.950 0-.87.31-1.590.82-2.150-.08-.2-.36-1.020.080-2.120 0 0 .67-.21 2.200.82.64-.18 1.320-.27 2-.27s1.360.09 2 .27c1.530-1.040 2.200-.82 2.200-.82.44 1.100.16 1.920.080 2.120.51.56.82 1.270.82 2.150 0 3.070-1.870 3.750-3.650 3.950.29.25.54.73.54 1.480 0 1.070-.01 1.930-.01 2.200 0 .21.15.46.55.38A8.010 8.010 0 0 0 16 8c0-4.420-3.580-8-8-8Z" /></svg>
+          </a>
         </nav>
       </header>
-      <main class="hero">
-        <div class="intro">
-          <div>
-          <h1 data-i18n="headline">Turn repos
-into collectible
-cards</h1>
+      <main class="table">
+        <div class="controls">
+          <h1 data-i18n="headline">Turn repos into collectible cards</h1>
           <p class="lead" data-i18n="lead">Enter a GitHub repo, pick a theme, and paste two lines of code into your site.</p>
-          </div>
-          <form id="form">
-            <label for="target" data-i18n="target">Repository or username</label>
-            <div class="entry">
-              <input id="target" name="target" type="text" placeholder="owner/repo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint error" />
-              <button type="submit" data-i18n="create">Create</button>
+          <form id="form" class="panel">
+            <div>
+              <label for="target" data-i18n="target">Repository or username</label>
+              <div class="entry">
+                <input id="target" name="target" type="text" placeholder="owner/repo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint error" />
+                <button type="submit" class="primary" data-i18n="create">Create</button>
+              </div>
+              <p id="error" role="alert" hidden data-i18n="error">That isn't a repository or a username. Enter owner/repo, or just a username.</p>
+              <p id="hint" class="note" data-i18n="hint">Enter just a username to get a wall of cards.</p>
             </div>
-            <p id="error" role="alert" hidden data-i18n="error">That isn't a repository or a username. Enter owner/repo, or just a username.</p>
-            <p id="hint" data-i18n="hint">Enter just a username to get a wall of cards.</p>
             <fieldset>
               <legend data-i18n="theme">Theme</legend>
-              <div id="themes" class="segments"></div>
+              <div id="themes"></div>
             </fieldset>
-            <fieldset id="layout-options">
-              <legend data-i18n="layout">Layout</legend>
-              <div class="segments">
-                <label><input type="radio" name="layout" value="tall" /><span data-i18n="tall">Tall</span></label>
-                <label><input type="radio" name="layout" value="wide" /><span data-i18n="wide">Wide</span></label>
-              </div>
-              <p id="layout-hint" hidden data-i18n="layoutHint">Switches to the tall card where there is less than 400px of space.</p>
-            </fieldset>
+            <div class="pair">
+              <fieldset id="layout-options">
+                <legend data-i18n="layout">Layout</legend>
+                <div class="segments">
+                  <label><input type="radio" name="layout" value="tall" /><span data-i18n="tall">Tall</span></label>
+                  <label><input type="radio" name="layout" value="wide" /><span data-i18n="wide">Wide</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend data-i18n="mode">Display</legend>
+                <div class="segments">
+                  <label><input type="radio" name="mode" value="auto" /><span data-i18n="modeAuto">Auto</span></label>
+                  <label><input type="radio" name="mode" value="2d" /><span data-i18n="modeFlat">Flat</span></label>
+                  <label><input type="radio" name="mode" value="3d" /><span>3D</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <p id="layout-hint" class="note" hidden data-i18n="layoutHint">Switches to the tall card where there is less than 400px of space.</p>
+            <p id="mode-hint" class="note" hidden data-i18n="modeHint">This browser doesn't support WebGPU, so you are seeing the flat version.</p>
             <div id="deck-options" class="pair" hidden>
               <div>
                 <label for="sort" data-i18n="sort">Sort by</label>
@@ -59,43 +72,35 @@ cards</h1>
                 <input id="limit" name="limit" type="number" min="1" max="100" />
               </div>
             </div>
+            <label class="check"><input type="checkbox" id="snapshot" /><span data-i18n="snapshot">Use a snapshot file instead of the GitHub API</span></label>
+            <p id="snapshot-hint" class="note" hidden></p>
           </form>
         </div>
-        <section id="fan" aria-label="Card preview" data-i18n-label="cardPreview"></section>
+        <div class="board">
+          <section id="fan" aria-label="Card preview" data-i18n-label="cardPreview"></section>
+          <section id="wall" aria-label="Wall preview" data-i18n-label="wallPreview" hidden></section>
+        </div>
       </main>
-      <section id="wall" aria-label="Wall preview" data-i18n-label="wallPreview" hidden></section>
-    </div>
-
-    <section class="take band">
-      <div>
-        <h2 data-i18n="embedTitle">Put it on your site</h2>
-        <p data-i18n="embedText">Paste this where you want the card to appear. There is nothing to install and no token to create.</p>
-        <fieldset>
-          <legend data-i18n="mode">Display</legend>
-          <div class="segments">
-            <label><input type="radio" name="mode" value="auto" form="form" /><span data-i18n="modeAuto">Auto</span></label>
-            <label><input type="radio" name="mode" value="2d" form="form" /><span data-i18n="modeFlat">Flat</span></label>
-            <label><input type="radio" name="mode" value="3d" form="form" /><span>3D</span></label>
-          </div>
-          <p id="mode-hint" class="note" hidden data-i18n="modeHint">This browser doesn't support WebGPU, so you are seeing the flat version.</p>
-        </fieldset>
-        <label class="check"><input type="checkbox" id="snapshot" /><span data-i18n="snapshot">Use a snapshot file instead of the GitHub API</span></label>
-        <p id="snapshot-hint" class="note" hidden></p>
-      </div>
-      <div class="code">
+      <section class="dock panel" aria-labelledby="embed-title">
+        <div class="take">
+          <h2 id="embed-title" data-i18n="embedTitle">Put it on your site</h2>
+          <p class="note" data-i18n="embedText">Paste this where you want the card to appear. There is nothing to install and no token to create.</p>
+        </div>
         <pre tabindex="0" aria-label="Embed code" data-i18n-label="embedCode"><code id="code"></code></pre>
         <div class="actions">
-          <button type="button" id="copy" data-i18n="copy">Copy code</button>
+          <button type="button" id="copy" class="primary" data-i18n="copy">Copy code</button>
           <button type="button" id="png" data-i18n="png">Export PNG</button>
           <button type="button" id="json" data-i18n="json">Download snapshot</button>
           <p id="status" role="status"></p>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <section class="rarity band">
+      <div>
       <h2 data-i18n="rarityTitle">More stars, brighter frame</h2>
       <p data-i18n="rarityText">The gems and the frame color have four levels, set by the repo's star count.</p>
+      </div>
       <ol>
         <li><repo-card data-src="./demo/common.json" mode="2d"></repo-card><p><b data-i18n="gems1">1 gem</b><span data-i18n="stars1">Under 100 stars</span></p></li>
         <li><repo-card data-src="./demo/rare.json" mode="2d"></repo-card><p><b data-i18n="gems2">2 gems</b><span data-i18n="stars2">From 100 stars</span></p></li>
@@ -111,7 +116,7 @@ cards</h1>
         <div><dt data-i18n="fact2Title">Easy on GitHub's limits</dt><dd data-i18n="fact2Text">GitHub allows 60 anonymous requests an hour per IP address. Cards cache data for 6 hours and keep showing it when the limit runs out. Busy sites can use a snapshot file.</dd></div>
         <div><dt data-i18n="fact3Title">Works without WebGPU</dt><dd data-i18n="fact3Text">Browsers that can't show 3D get a flat version of the same card.</dd></div>
       </dl>
-      <button type="button" id="again" data-i18n="again">Make your own card</button>
+      <button type="button" id="again" class="primary" data-i18n="again">Make your own card</button>
     </section>
     <script type="module" src="./main.ts"></script>
   </body>

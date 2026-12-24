@@ -1,6 +1,9 @@
 import type { RepoCardElement, RepoDeckElement } from '../src';
 import '../src';
+import { toCardData } from '../src/data/card-data';
+import { parseSnapshot } from '../src/data/sanitize';
 import { parseLimit, parseSort } from '../src/data/select';
+import { paint } from '../src/render2d';
 import { themes } from '../src/themes';
 import { messages, translate } from './i18n';
 import { attributes, embedCode, parseTarget, readState, snapshotFile, writeState, type Mode } from './state';
@@ -26,8 +29,11 @@ const scriptUrl = 'https://honkinglin.github.io/repo-deck/repo-card.js';
 let state = readState(location.search);
 const themeIds = [...themes.keys()];
 
+/** 主题按钮上的小卡背，用主题自己的画法。 */
+const sample = toCardData(parseSnapshot({ stars: 10_000 }, { owner: 'repo', name: 'deck' }), 'ok', null, null);
+
 /** 同一个仓库的三种卡面，一种主题一张。 */
-const slots = themeIds.map((id) => {
+const slots = [...themes].map(([id, theme]) => {
   const slot = document.createElement('div');
   slot.className = 'slot';
   slot.dataset.card = id;
@@ -48,7 +54,9 @@ const slots = themeIds.map((id) => {
   input.name = 'theme';
   input.value = id;
   name.textContent = id;
-  label.append(input, name);
+  const thumb = paint(theme, (56 * Math.max(devicePixelRatio, 2)) / theme.size.width, (ctx) => theme.drawBack(ctx, sample));
+  thumb.setAttribute('aria-hidden', 'true');
+  label.append(input, thumb, name);
   $('themes').append(label);
   return { id, slot };
 });
@@ -117,7 +125,7 @@ function render(rebuild: boolean): void {
   translate(state.lang);
   const language = $<HTMLAnchorElement>('language');
   const other = state.lang === 'en' ? 'zh' : 'en';
-  language.textContent = other === 'zh' ? '中文' : 'English';
+  language.ariaLabel = language.title = other === 'zh' ? '中文' : 'English';
   language.lang = other === 'zh' ? 'zh-CN' : 'en';
   language.href = writeState({ ...state, lang: other }) || location.pathname;
   document.documentElement.dataset.theme = state.theme;
@@ -193,11 +201,10 @@ form.addEventListener('submit', (event) => {
   render(true);
 });
 
-// “显示方式”在表单外面，用 form 属性关联，所以在 document 上监听。
-document.addEventListener('change', (event) => {
+form.addEventListener('change', (event) => {
   const field = event.target as HTMLInputElement;
   if (field === snapshotBox) return update({ snapshot: snapshotBox.checked });
-  if (field === target || field.form !== form) return;
+  if (field === target) return;
   const data = new FormData(form);
   update({
     theme: String(data.get('theme')),

@@ -153,8 +153,8 @@ test('默认英文；切到中文后网址、文案同步，不重新加载卡�
   await page.goto(`${SITE}?q=demo-user/normal&mode=2d`);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator(FRONT)).toHaveAttribute('data-state', 'ready');
-  // 英文页面上只有切换链接是中文。
-  expect((await page.locator('body').innerText()).match(/[\u4e00-\u9fff]+/g)).toEqual(['中文']);
+  // 语言链接是图标，“中文”只写在它的名称里。
+  expect((await page.locator('body').innerText()).match(/[\u4e00-\u9fff]+/g)).toBeNull();
 
   await page.getByRole('link', { name: '中文' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');

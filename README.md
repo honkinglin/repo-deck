@@ -1,3 +1,5 @@
+<img src="site/public/logo.svg" alt="" width="72" height="72">
+
 # RepoDeck
 
 English | [简体中文](README.zh-CN.md)
