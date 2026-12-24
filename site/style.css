@@ -60,6 +60,20 @@
   --cut: inset(0 round 3px);
   --nick: inset(0 round 2px);
 }
+/* 和卡面一样只用一深一浅，花纹是网点 */
+[data-theme='dither'] {
+  --mat: #2b2f23;
+  --mat-deep: #1f2219;
+  --panel: #1a1c14;
+  --well: #0f110c;
+  --edge: #e3efe6;
+  --accent: #e3efe6;
+  --dark: #1a1c14;
+  --print: rgb(227 239 230 / .3);
+  --pattern: conic-gradient(var(--print) 25%, transparent 0) 0 0 / 8px 8px;
+  --cut: inset(0);
+  --nick: inset(0);
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -118,10 +132,10 @@ input::placeholder { color: rgb(245 244 255 / .6); }
 #error { margin-top: 6px; font-size: 13px; color: #ffb9ac; }
 
 /* 选主题：一排小卡背，放不下就换行，选中的抽高一截 */
-#themes { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 6px; }
+#themes { display: flex; flex-wrap: wrap; gap: 14px 10px; padding-top: 6px; }
 #themes label { position: relative; display: grid; justify-items: center; gap: 6px; cursor: pointer; }
 #themes input, .segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-#themes canvas { width: 56px; height: auto; border-radius: 4px; opacity: .8; transition: transform .18s, opacity .18s; }
+#themes canvas { width: 52px; height: auto; border-radius: 4px; opacity: .8; transition: transform .18s, opacity .18s; }
 #themes label:hover canvas { opacity: 1; }
 #themes :checked + canvas { opacity: 1; transform: translateY(-6px); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
 #themes :focus-visible + canvas { outline: 2px solid var(--ink); outline-offset: 5px; }

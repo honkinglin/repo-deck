@@ -9,6 +9,7 @@ const loaders = new Map<string, () => Promise<Theme>>([
   ['relic', () => import('./relic').then((m) => m.relic)],
   ['pixel', () => import('./pixel').then((m) => m.pixel)],
   ['ink', () => import('./ink').then((m) => m.ink)],
+  ['dither', () => import('./dither').then((m) => m.dither)],
 ]);
 
 export const themeIds: readonly string[] = [defaultTheme.id, ...loaders.keys()];

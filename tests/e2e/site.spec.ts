@@ -198,7 +198,7 @@ test('牌桌只摆当前主题和前后各一张，换主题时跟着轮换', as
   await page.goto(`${SITE}?mode=2d`);
   const shown = () => page.locator('.slot[data-pos]').evaluateAll((all) => all.map((s) => `${(s as HTMLElement).dataset.pos} ${(s as HTMLElement).dataset.card}`).sort());
   await expect(page.locator(FRONT)).toHaveAttribute('data-state', 'ready');
-  expect(await shown()).toEqual(['front holo', 'left ink', 'right relic']);
+  expect(await shown()).toEqual(['front holo', 'left dither', 'right relic']);
   await expect(page.locator('#fan repo-card')).toHaveCount(3);
 
   await page.getByRole('radio', { name: 'pixel' }).check();
