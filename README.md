@@ -1,0 +1,98 @@
+# RepoDeck
+
+English | [简体中文](README.zh-CN.md)
+
+Turn any public GitHub repository into a collectible card for your website. Cards tilt, shine and flip in 3D with WebGPU, and fall back to a flat Canvas version where WebGPU is not available.
+
+![The same repository as holo, relic and pixel cards](docs/images/themes.png)
+
+**[Make a card](https://honkinglin.github.io/repo-deck/)**: enter a repository, pick a look, and copy the code. The page is in Chinese.
+
+## Quick start
+
+Paste this where you want the card to appear:
+
+```html
+<script type="module" src="https://honkinglin.github.io/repo-deck/repo-card.js"></script>
+<repo-card repo="vitejs/vite" theme="holo"></repo-card>
+```
+
+There is nothing to install and no token to create. The script has no runtime dependencies, and the 3D code is only downloaded when a card uses it.
+
+To show a wall of someone's repositories, use `<repo-deck>`:
+
+```html
+<script type="module" src="https://honkinglin.github.io/repo-deck/repo-card.js"></script>
+<repo-deck user="vitejs" theme="relic" limit="6"></repo-deck>
+```
+
+> [!NOTE]
+> GitHub removes scripts from READMEs, so live cards do not work there. Export a PNG from the [generator](https://honkinglin.github.io/repo-deck/) and use it as an image instead.
+
+## Options
+
+### `<repo-card>`
+
+| Attribute | Values | Default |
+| --- | --- | --- |
+| `repo` | `owner/name` | |
+| `theme` | `holo`, `relic`, `pixel` | `holo` |
+| `layout` | `wide` for a 480×270 card | a 320×448 card |
+| `mode` | `2d` to turn off 3D | 3D when available |
+| `data-src` | URL of a snapshot file, see [Rate limits](#rate-limits) | |
+
+A `wide` card switches to the tall one when it has less than 400px of space, so the text stays readable on phones.
+
+![Wide cards](docs/images/wide.png)
+
+### `<repo-deck>`
+
+| Attribute | Values | Default |
+| --- | --- | --- |
+| `user` | A user or organization | |
+| `sort` | `stars`, `pushed`, `name` | `stars` |
+| `limit` | 1 to 100 | `12` |
+| `theme`, `mode`, `data-src` | Same as `<repo-card>` | |
+
+The wall leaves out forks. It picks from the 100 most recently pushed repositories, so older ones may be missing for accounts with more than 100.
+
+### Rarity
+
+The frame color and the number of gems depend on the star count: one gem below 100 stars, two from 100, three from 1,000 and four from 10,000.
+
+## Rate limits
+
+Cards read public data from the GitHub API directly in the visitor's browser. GitHub allows 60 requests per hour for each IP address. One card or one wall uses one request, and the result is cached in the browser for 6 hours. When the limit is reached, a card shows its cached data, or explains when to try again if it has none.
+
+If your page has many cards or many visitors, use a snapshot file so that no API requests are made:
+
+1. In the [generator](https://honkinglin.github.io/repo-deck/), select the snapshot option (使用快照文件) and click 下载快照 to download the file.
+2. Put `card.json` next to your page.
+3. Point the card to it:
+
+```html
+<repo-card repo="vitejs/vite" data-src="./card.json"></repo-card>
+```
+
+Walls work the same way with `deck.json`. Snapshots do not update by themselves, so download a new one when you want fresh numbers. Avatars are still loaded from GitHub.
+
+## Host it yourself
+
+Run `pnpm install` and `pnpm build`, then copy `repo-card.js` and `repo-card-3d.js` from `dist/` to your server. Keep both files in the same folder.
+
+## Development
+
+You need Node.js 22.12 or later and pnpm.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Preview every card state with sample data at `localhost:5173` |
+| `pnpm dev:site` | Run the generator at `localhost:5174` |
+| `pnpm typecheck` | Check types |
+| `pnpm test` | Run unit tests |
+| `pnpm test:e2e` | Run browser tests. The reference screenshots are for macOS |
+| `pnpm size` | Build the library and check its size |
+
+## License
+
+[MIT](LICENSE). The website uses the [Anybody](https://fontsource.org/fonts/anybody) typeface, which has its own license, the SIL Open Font License 1.1.

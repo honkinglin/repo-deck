@@ -1,0 +1,98 @@
+# RepoDeck
+
+[English](README.md) | 简体中文
+
+把任意公开的 GitHub 仓库变成收藏卡，放进你的网站。浏览器支持 WebGPU 时，卡片能以 3D 倾斜、反光和翻面；不支持时，自动显示 Canvas 平面版。
+
+![同一个仓库的 holo、relic、pixel 三种卡面](docs/images/themes.png)
+
+**[做一张卡](https://honkinglin.github.io/repo-deck/)**：填仓库名，挑卡面，复制代码。
+
+## 快速开始
+
+把这两行贴到想显示卡片的位置：
+
+```html
+<script type="module" src="https://honkinglin.github.io/repo-deck/repo-card.js"></script>
+<repo-card repo="vitejs/vite" theme="holo"></repo-card>
+```
+
+不用安装，也不用申请令牌。脚本没有运行时依赖，3D 部分只在用到时才下载。
+
+想展示某个用户的一面卡片墙，用 `<repo-deck>`：
+
+```html
+<script type="module" src="https://honkinglin.github.io/repo-deck/repo-card.js"></script>
+<repo-deck user="vitejs" theme="relic" limit="6"></repo-deck>
+```
+
+> [!NOTE]
+> GitHub 会去掉 README 里的脚本，所以动态卡片在那里用不了。可以在[生成器](https://honkinglin.github.io/repo-deck/)里导出 PNG，当图片放进去。
+
+## 选项
+
+### `<repo-card>`
+
+| 属性 | 可选值 | 默认 |
+| --- | --- | --- |
+| `repo` | `owner/name` | |
+| `theme` | `holo`、`relic`、`pixel` | `holo` |
+| `layout` | `wide`，480×270 的横版 | 320×448 的竖版 |
+| `mode` | `2d`，关闭 3D | 能用 3D 就用 3D |
+| `data-src` | 快照文件的网址，见[请求额度](#请求额度) | |
+
+横版卡片的可用宽度不到 400 像素时会换成竖版，手机上也能看清文字。
+
+![横版卡片](docs/images/wide.png)
+
+### `<repo-deck>`
+
+| 属性 | 可选值 | 默认 |
+| --- | --- | --- |
+| `user` | 用户名或组织名 | |
+| `sort` | `stars`、`pushed`、`name` | `stars` |
+| `limit` | 1 到 100 | `12` |
+| `theme`、`mode`、`data-src` | 同 `<repo-card>` | |
+
+展示墙不包含 fork。它只从最近推送的 100 个仓库里挑选，仓库超过 100 个时，较早的可能不会出现。
+
+### 稀有度
+
+边框颜色和宝石数由 Star 数决定：不到 100 是 1 颗，100 起 2 颗，1,000 起 3 颗，10,000 起 4 颗。
+
+## 请求额度
+
+卡片在访客的浏览器里直接读取 GitHub 的公开数据。GitHub 每小时给每个 IP 60 次请求。一张卡或一面墙用 1 次，结果会在浏览器里缓存 6 小时。额度用完时，卡片显示缓存的数据；没有缓存，就说明什么时候再试。
+
+如果页面上卡片很多，或者访问量大，可以改用快照文件，这样完全不请求 API：
+
+1. 在[生成器](https://honkinglin.github.io/repo-deck/)里勾选“使用快照文件”，再点“下载快照”。
+2. 把 `card.json` 放到网页的同一目录。
+3. 让卡片读取它：
+
+```html
+<repo-card repo="vitejs/vite" data-src="./card.json"></repo-card>
+```
+
+展示墙用法相同，文件名是 `deck.json`。快照不会自动更新，想要新数据时重新下载。头像仍从 GitHub 加载。
+
+## 自己托管
+
+运行 `pnpm install` 和 `pnpm build`，把 `dist/` 里的 `repo-card.js` 和 `repo-card-3d.js` 复制到你的服务器，两个文件要放在同一个目录。
+
+## 开发
+
+需要 Node.js 22.12 以上和 pnpm。
+
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm dev` | 用假数据预览各种卡片状态，地址是 `localhost:5173` |
+| `pnpm dev:site` | 运行生成器，地址是 `localhost:5174` |
+| `pnpm typecheck` | 检查类型 |
+| `pnpm test` | 运行单元测试 |
+| `pnpm test:e2e` | 运行浏览器测试，基准截图是 macOS 的 |
+| `pnpm size` | 构建卡片库并检查体积 |
+
+## 许可证
+
+[MIT](LICENSE)。官网使用的字体 [Anybody](https://fontsource.org/fonts/anybody) 单独采用 SIL Open Font License 1.1。
