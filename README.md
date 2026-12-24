@@ -15,16 +15,18 @@ Turn any public GitHub repository into a collectible card for your website. Card
 Paste this where you want the card to appear:
 
 ```html
-<script type="module" src="https://honkinglin.github.io/repo-deck/repo-card.js"></script>
+<script type="module" src="https://honkinglin.github.io/repo-deck/v1/repo-card.js"></script>
 <repo-card repo="vitejs/vite" theme="holo"></repo-card>
 ```
 
 There is nothing to install and no token to create. The script has no runtime dependencies, and the 3D code and each extra theme are only downloaded when a card uses them.
 
+The `/v1/` address only changes when a new version is released, and it stays compatible with the code above. The same file without `/v1/` follows the `main` branch and can change at any time.
+
 To show a wall of someone's repositories, use `<repo-deck>`:
 
 ```html
-<script type="module" src="https://honkinglin.github.io/repo-deck/repo-card.js"></script>
+<script type="module" src="https://honkinglin.github.io/repo-deck/v1/repo-card.js"></script>
 <repo-deck user="vitejs" theme="relic" limit="6"></repo-deck>
 ```
 
@@ -93,6 +95,7 @@ You need Node.js 22.12 or later and pnpm.
 | `pnpm typecheck` | Check types |
 | `pnpm test` | Run unit tests |
 | `pnpm test:e2e` | Run browser tests. The reference screenshots are for macOS |
+| `pnpm release` | Build the library into `site/public/v1`, the files that websites load. Run it when a change is ready for everyone, then commit the result |
 | `pnpm size` | Build the library and check its size |
 
 ## License

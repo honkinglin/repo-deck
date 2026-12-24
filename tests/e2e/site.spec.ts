@@ -46,9 +46,9 @@ test('复制的代码在别的页面能直接用', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Code copied.');
   const code = await page.evaluate(() => navigator.clipboard.readText());
   // 不管从哪个网址复制，都指向固定的主站。这里用本地构建顶替线上文件。
-  expect(code).toContain('src="https://honkinglin.github.io/repo-deck/repo-card.js"');
-  await page.route('https://honkinglin.github.io/repo-deck/*', async (route) => {
-    const file = new URL(route.request().url()).pathname.split('/').pop();
+  expect(code).toContain('src="https://honkinglin.github.io/repo-deck/v1/repo-card.js"');
+  await page.route('https://honkinglin.github.io/repo-deck/**', async (route) => {
+    const file = new URL(route.request().url()).pathname.replace('/repo-deck/', '');
     const response = await route.fetch({ url: `${SITE}${file}` });
     await route.fulfill({ response, headers: { ...response.headers(), 'access-control-allow-origin': '*' } });
   });

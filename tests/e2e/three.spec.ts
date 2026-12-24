@@ -3,6 +3,16 @@ import { expect, test, type Page } from '@playwright/test';
 // 默认的 headless shell 没有 WebGPU 适配器；完整版 Chromium 有。
 test.use({ channel: 'chromium', viewport: { width: 1400, height: 1000 } });
 
+// 3D 出错时会安静地退回平面版，所以测试失败时把浏览器的警告打出来。
+const logs: string[] = [];
+test.beforeEach(({ page }) => {
+  logs.length = 0;
+  page.on('console', (m) => ['warning', 'error'].includes(m.type()) && logs.push(m.text()));
+});
+test.afterEach(({}, info) => {
+  if (info.status !== info.expectedStatus) console.log(`浏览器警告：\n${logs.join('\n') || '（无）'}`);
+});
+
 /** 记下适配器交出的设备和提交次数。 */
 async function instrument(page: Page) {
   await page.addInitScript(() => {

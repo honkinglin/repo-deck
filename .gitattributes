@@ -1,0 +1,2 @@
+# 发布时打包好的文件，由 pnpm release 生成
+site/public/v1/** linguist-generated -diff

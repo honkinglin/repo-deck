@@ -15,16 +15,18 @@
 把这两行贴到想显示卡片的位置：
 
 ```html
-<script type="module" src="https://honkinglin.github.io/repo-deck/repo-card.js"></script>
+<script type="module" src="https://honkinglin.github.io/repo-deck/v1/repo-card.js"></script>
 <repo-card repo="vitejs/vite" theme="holo"></repo-card>
 ```
 
 不用安装，也不用申请令牌。脚本没有运行时依赖，3D 部分和 `holo` 以外的主题只在用到时才下载。
 
+带 `/v1/` 的地址只在发布新版本时才变，并且一直兼容上面的写法。不带 `/v1/` 的同名文件跟着 `main` 分支走，随时可能变。
+
 想展示某个用户的一面卡片墙，用 `<repo-deck>`：
 
 ```html
-<script type="module" src="https://honkinglin.github.io/repo-deck/repo-card.js"></script>
+<script type="module" src="https://honkinglin.github.io/repo-deck/v1/repo-card.js"></script>
 <repo-deck user="vitejs" theme="relic" limit="6"></repo-deck>
 ```
 
@@ -93,6 +95,7 @@
 | `pnpm typecheck` | 检查类型 |
 | `pnpm test` | 运行单元测试 |
 | `pnpm test:e2e` | 运行浏览器测试，基准截图是 macOS 的 |
+| `pnpm release` | 把卡片库打包到 `site/public/v1`，也就是各网站实际加载的文件。改动准备好给所有人用时运行，再提交结果 |
 | `pnpm size` | 构建卡片库并检查体积 |
 
 ## 许可证

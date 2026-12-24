@@ -24,7 +24,7 @@ const snapshotBox = $<HTMLInputElement>('snapshot');
 
 // 固定指向 GitHub Pages：官网还部署在 Vercel（含临时预览网址），
 // 从那里复制的代码也不能依赖一个可能消失的地址。换主站时改这里。
-const scriptUrl = 'https://honkinglin.github.io/repo-deck/repo-card.js';
+const scriptUrl = 'https://honkinglin.github.io/repo-deck/v1/repo-card.js';
 
 let state = readState(location.search);
 

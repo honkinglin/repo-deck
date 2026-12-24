@@ -6,7 +6,7 @@
   "outputDirectory": "dist-site",
   "headers": [
     {
-      "source": "/(repo-card.*\\.js)",
+      "source": "/((?:v1/)?repo-card.*\\.js)",
       "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
     }
   ]
