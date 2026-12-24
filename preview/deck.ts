@@ -3,6 +3,7 @@ import '../src';
 import { deckFixtures } from '../fixtures/decks';
 
 const main = document.querySelector('#decks')!;
+const mode = new URLSearchParams(location.search).get('mode');
 
 for (const fixture of deckFixtures) {
   const section = document.createElement('section');
@@ -13,6 +14,7 @@ for (const fixture of deckFixtures) {
 
   const deck = document.createElement('repo-deck');
   deck.setAttribute('user', fixture.user);
+  if (mode) deck.setAttribute('mode', mode);
 
   section.append(title, deck);
   main.append(section);

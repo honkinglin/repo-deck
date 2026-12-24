@@ -73,7 +73,7 @@ export function parseApiRepo(input: unknown, fallback: RepoId): RepoSnapshot {
       stars: raw.stargazers_count,
       forks: raw.forks_count,
       openIssues: raw.open_issues_count,
-      license: spdx === 'NOASSERTION' ? '其他' : spdx,
+      license: spdx === 'NOASSERTION' ? 'Other' : spdx,
       pushedAt: raw.pushed_at,
       avatarUrl: owner.avatar_url,
     },

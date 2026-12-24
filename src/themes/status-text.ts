@@ -7,22 +7,22 @@ export const fullName = (d: CardData): string => (d.name ? `${d.owner}/${d.name}
 export function failureText(d: CardData): { title: string; detail: string } | null {
   switch (d.status) {
     case 'not-found':
-      return { title: '找不到这个仓库', detail: '它可能不存在、已改名，或是私有仓库。' };
+      return { title: 'Repository not found', detail: 'It may not exist, have been renamed, or be private.' };
     case 'user-not-found':
-      return { title: '找不到这个用户', detail: '请检查用户名或组织名有没有写错。' };
+      return { title: 'User not found', detail: 'Check the spelling of the user or organization name.' };
     case 'empty':
-      return { title: '没有可显示的仓库', detail: '这里只显示公开且不是 fork 的仓库。' };
+      return { title: 'No repositories to show', detail: 'Only public repositories that are not forks appear here.' };
     case 'rate-limited': {
       const time = d.retryAt
-        ? new Date(d.retryAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        ? new Date(d.retryAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
         : null;
       return {
-        title: 'GitHub 访问额度用完了',
-        detail: time ? `大约 ${time} 后恢复，届时刷新页面。` : '请稍后刷新页面。',
+        title: 'GitHub rate limit reached',
+        detail: time ? `Resets around ${time}. Reload the page then.` : 'Please reload the page later.',
       };
     }
     case 'error':
-      return { title: '加载失败', detail: '请检查网络后刷新页面。' };
+      return { title: 'Failed to load', detail: 'Check your connection and reload the page.' };
     default:
       return null;
   }

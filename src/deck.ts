@@ -14,7 +14,7 @@ repo-card { width: 100%; max-width: 320px; }
 `;
 
 export class RepoDeckElement extends HTMLElement {
-  static observedAttributes = ['user', 'data-src', 'theme', 'limit', 'sort'];
+  static observedAttributes = ['user', 'data-src', 'theme', 'mode', 'limit', 'sort'];
 
   #list = document.createElement('ul');
   #cards = new Map<string, RepoCardElement>();
@@ -36,14 +36,16 @@ export class RepoDeckElement extends HTMLElement {
 
   attributeChangedCallback(name: string, before: string | null, after: string | null): void {
     if (before === after || !this.isConnected) return;
-    if (name === 'theme') for (const card of this.#cards.values()) this.#passTheme(card);
+    if (name === 'theme' || name === 'mode') for (const card of this.#cards.values()) this.#passLook(card);
     else this.#schedule();
   }
 
-  #passTheme(card: RepoCardElement): void {
-    const theme = this.getAttribute('theme');
-    if (theme === null) card.removeAttribute('theme');
-    else card.setAttribute('theme', theme);
+  #passLook(card: RepoCardElement): void {
+    for (const name of ['theme', 'mode']) {
+      const value = this.getAttribute(name);
+      if (value === null) card.removeAttribute(name);
+      else card.setAttribute(name, value);
+    }
   }
 
   #schedule(): void {
@@ -97,7 +99,7 @@ export class RepoDeckElement extends HTMLElement {
       next.set(key, card);
       const item = document.createElement('li');
       item.append(card);
-      this.#passTheme(card);
+      this.#passLook(card);
       tasks.push(card.present(result));
       return item;
     });

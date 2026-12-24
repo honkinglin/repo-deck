@@ -9,11 +9,11 @@ const W = 320;
 const H = 448;
 const SANS = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 
-const RARITY: Record<Rarity, { label: string; gems: number; colors: [string, string] }> = {
-  common: { label: 'COMMON', gems: 1, colors: ['#8b93a7', '#d4d9e6'] },
-  rare: { label: 'RARE', gems: 2, colors: ['#2f7de1', '#7fe3ff'] },
-  epic: { label: 'EPIC', gems: 3, colors: ['#8a3ffc', '#ff8ad8'] },
-  legendary: { label: 'LEGENDARY', gems: 4, colors: ['#e8890c', '#ffe680'] },
+const RARITY: Record<Rarity, { gems: number; colors: [string, string] }> = {
+  common: { gems: 1, colors: ['#8b93a7', '#d4d9e6'] },
+  rare: { gems: 2, colors: ['#2f7de1', '#7fe3ff'] },
+  epic: { gems: 3, colors: ['#8a3ffc', '#ff8ad8'] },
+  legendary: { gems: 4, colors: ['#e8890c', '#ffe680'] },
 };
 
 /** mulberry32：同一个 seed 画出同一张插画。 */
@@ -61,9 +61,8 @@ function frame(ctx: CanvasRenderingContext2D, d: CardData) {
   box(ctx, 8, 8, W - 16, H - 16, 12, '#151830');
 }
 
-function gems(ctx: CanvasRenderingContext2D, rarity: Rarity) {
-  const { gems: n, label, colors } = RARITY[rarity];
-  for (let i = 0; i < n; i++) {
+function gemPaths(ctx: CanvasRenderingContext2D, rarity: Rarity, fill: string) {
+  for (let i = 0; i < RARITY[rarity].gems; i++) {
     const x = W - 26 - i * 13;
     ctx.beginPath();
     ctx.moveTo(x, 22);
@@ -71,10 +70,9 @@ function gems(ctx: CanvasRenderingContext2D, rarity: Rarity) {
     ctx.lineTo(x, 36);
     ctx.lineTo(x - 5, 29);
     ctx.closePath();
-    ctx.fillStyle = colors[1];
+    ctx.fillStyle = fill;
     ctx.fill();
   }
-  text(ctx, label, W - 21, 51, 10, colors[1], { weight: 700, align: 'right' });
 }
 
 function art(ctx: CanvasRenderingContext2D, d: CardData) {
@@ -141,17 +139,16 @@ function art(ctx: CanvasRenderingContext2D, d: CardData) {
 
 function stats(ctx: CanvasRenderingContext2D, d: CardData) {
   const columns = [
-    ['声望', d.stars, '★ Stars'],
-    ['分身', d.forks, '⑂ Forks'],
-    ['待讨伐', d.openIssues, 'Issues + PR'],
+    ['★ Stars', d.stars],
+    ['⑂ Forks', d.forks],
+    ['Issues + PRs', d.openIssues],
   ] as const;
-  columns.forEach(([title, value, original], i) => {
+  columns.forEach(([label, value], i) => {
     const x = 20 + i * 95;
     const center = x + 45;
     box(ctx, x, 340, 90, 62, 8, 'rgb(255 255 255 / 0.08)');
-    text(ctx, title, center, 355, 11, '#aab1d6', { align: 'center' });
-    text(ctx, formatNumber(value), center, 378, 20, '#fff', { weight: 700, align: 'center' });
-    text(ctx, original, center, 395, 10, '#aab1d6', { align: 'center' });
+    text(ctx, label, center, 360, 11, '#aab1d6', { align: 'center' });
+    text(ctx, formatNumber(value), center, 388, 22, '#fff', { weight: 700, align: 'center' });
   });
 }
 
@@ -166,9 +163,67 @@ function failure(ctx: CanvasRenderingContext2D, d: CardData, reason: { title: st
   text(ctx, fullName(d), W / 2, H - 36, 12, '#aab1d6', { align: 'center', maxWidth: W - 48 });
 }
 
+/** 卡背：由 seed 生成的星盘。 */
+function back(ctx: CanvasRenderingContext2D, d: CardData) {
+  ctx.textBaseline = 'alphabetic';
+  frame(ctx, d);
+  const next = random(d.seed);
+  const [dark, light] = RARITY[d.rarity].colors;
+  const cx = W / 2;
+  const cy = H / 2 - 12;
+
+  const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 190);
+  glow.addColorStop(0, `${dark}aa`);
+  glow.addColorStop(1, `${dark}00`);
+  box(ctx, 8, 8, W - 16, H - 16, 12, glow);
+
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = `${light}88`;
+  for (let ring = 0; ring < 5; ring++) {
+    const radius = 36 + ring * 24;
+    const sides = 3 + Math.floor(next() * 6);
+    const turn = next() * Math.PI * 2;
+    ctx.beginPath();
+    for (let i = 0; i <= sides; i++) {
+      const a = turn + (i / sides) * Math.PI * 2;
+      ctx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = light;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(turn) * radius, cy + Math.sin(turn) * radius, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  box(ctx, cx - 26, cy - 26, 52, 52, 26, '#151830');
+  text(ctx, (graphemes(d.name || d.owner)[0] ?? '?').toUpperCase(), cx, cy + 10, 28, light, { weight: 800, align: 'center' });
+  text(ctx, fullName(d), cx, H - 36, 12, '#aab1d6', { align: 'center', maxWidth: W - 48 });
+}
+
+/** 遮罩颜色：R 镭射，G 自发光，B 粗糙度。 */
+const mask = (holo: number, glow: number, rough: number) => `rgb(${holo} ${glow} ${rough})`;
+
+function faceMask(ctx: CanvasRenderingContext2D, d: CardData) {
+  ctx.fillStyle = mask(255, 0, 50);
+  ctx.fillRect(0, 0, W, H);
+  box(ctx, 8, 8, W - 16, H - 16, 12, mask(70, 0, 170));
+  if (failureText(d)) return;
+  box(ctx, 20, 66, W - 40, 180, 8, mask(230, 0, 80));
+  box(ctx, W / 2 - 56, 100, 112, 112, 56, mask(60, 0, 120));
+  box(ctx, 20, 254, W - 40, 78, 8, mask(14, 0, 240));
+  for (let i = 0; i < 3; i++) box(ctx, 20 + i * 95, 340, 90, 62, 8, mask(30, 0, 220));
+  gemPaths(ctx, d.rarity, mask(200, 200, 60));
+}
+
 export const holo: Theme = {
   id: 'holo',
   size: { width: W, height: H },
+  radius: 18,
+  material: { holo: 0.8, roughness: 0.7, emissive: 0.5, pixelate: 0, scanline: 0 },
+  drawBack: back,
+  drawMask: faceMask,
   drawFace(ctx, d) {
     ctx.textBaseline = 'alphabetic';
     frame(ctx, d);
@@ -177,21 +232,18 @@ export const holo: Theme = {
 
     text(ctx, d.name, 20, 36, 20, '#fff', { weight: 700, maxWidth: 200 });
     text(ctx, d.owner, 20, 54, 12, '#aab1d6', { maxWidth: 200 });
-    gems(ctx, d.rarity);
+    gemPaths(ctx, d.rarity, RARITY[d.rarity].colors[1]);
     art(ctx, d);
 
     box(ctx, 20, 254, W - 40, 78, 8, '#f2f0fa');
     ctx.font = `400 13px ${SANS}`;
-    wrapText(measure(ctx), d.description ?? '这个仓库还没有写描述。', W - 60, 4).forEach((line, i) =>
+    wrapText(measure(ctx), d.description ?? 'No description yet.', W - 60, 4).forEach((line, i) =>
       text(ctx, line, 30, 272 + i * 17, 13, d.description ? '#1c1f38' : '#6b6f8a'),
     );
 
     stats(ctx, d);
 
-    text(ctx, `${d.license ?? '无许可证信息'} · 更新 ${formatDate(d.pushedAt)}`, 20, 418, 10, '#aab1d6', { maxWidth: 210 });
-    if (d.status === 'stale') text(ctx, '缓存数据', W - 20, 418, 10, '#ffd27f', { align: 'right' });
-    if (d.homepage) {
-      text(ctx, d.homepage.replace(/^https?:\/\//, '').replace(/\/$/, ''), 20, 432, 10, '#8fc7ff', { maxWidth: W - 40 });
-    }
+    text(ctx, `${d.license ?? 'No license info'} · Updated ${formatDate(d.pushedAt)}`, 20, 424, 10, '#aab1d6', { maxWidth: 210 });
+    if (d.status === 'stale') text(ctx, 'Cached', W - 20, 424, 10, '#ffd27f', { align: 'right' });
   },
 };

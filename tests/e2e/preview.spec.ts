@@ -4,7 +4,7 @@ import { fixtures } from '../../fixtures';
 test.use({ viewport: { width: 1200, height: 900 }, timezoneId: 'UTC', locale: 'zh-CN' });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?mode=2d');
   await expect(page.locator('repo-card[data-state="ready"]')).toHaveCount(fixtures.length);
 });
 

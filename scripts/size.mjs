@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const LIMIT = 20 * 1024;
-const code = readFileSync('dist/repo-card.js');
-const size = gzipSync(code).length;
-console.log(`dist/repo-card.js：${code.length} B，gzip ${size} B（预算 ${LIMIT} B）`);
-if (size > LIMIT) process.exit(1);
+const budgets = { 'repo-card.js': 20 * 1024, 'repo-card-3d.js': 25 * 1024 };
+
+for (const [file, limit] of Object.entries(budgets)) {
+  const code = readFileSync(`dist/${file}`);
+  const size = gzipSync(code).length;
+  console.log(`dist/${file}：${code.length} B，gzip ${size} B（预算 ${limit} B）`);
+  if (size > limit) process.exitCode = 1;
+}

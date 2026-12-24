@@ -4,7 +4,8 @@ import { loader, type LoadResult } from './data/loader';
 import { parseRepoId, type RepoId } from './data/repo-id';
 import { parseSnapshot } from './data/sanitize';
 import type { CardData } from './data/types';
-import { renderCard } from './render2d';
+import { paint, renderCard } from './render2d';
+import type { Card3D, View } from './render3d';
 import { holo } from './themes/holo';
 import { failureText, fullName } from './themes/status-text';
 import type { Theme } from './themes/types';
@@ -22,6 +23,16 @@ canvas { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s;
   background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .25), transparent 55%); }
 a:hover .shine { opacity: 1; }
+.wrap { display: block; position: relative; }
+.gl { position: absolute; left: -4%; top: -6%; width: 108%; height: 112%; border-radius: 0; pointer-events: none; opacity: 0; }
+.flip { position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / .5); background: rgb(0 0 0 / .65); color: #fff; font: 16px/1 system-ui, sans-serif;
+  cursor: pointer; opacity: 0; }
+.wrap:hover .flip, .flip:focus-visible { opacity: 1; }
+@media (hover: none) { .flip { opacity: 1; } }
+.wrap.three .card { transform: none; }
+.wrap.three canvas:not(.gl), .wrap.three .shine { visibility: hidden; }
+.wrap.three .gl { opacity: 1; }
 .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .card { transform: none; transition: none; } }
 `;
@@ -30,27 +41,26 @@ a:hover .shine { opacity: 1; }
 function describe(d: CardData): string {
   const name = fullName(d);
   const reason = failureText(d);
-  if (reason) return `${name}：${reason.title}。${reason.detail}`;
-  const number = (n: number | null) => n ?? '未知';
+  if (reason) return `${name}: ${reason.title}. ${reason.detail}`;
+  const number = (n: number | null) => n ?? 'unknown';
   return [
     name,
-    d.description ?? '没有描述',
-    d.language && `语言 ${d.language}`,
-    `稀有度 ${d.rarity}`,
+    d.description ?? 'No description',
+    d.language && `Language ${d.language}`,
+    `Rarity ${d.rarity}`,
     `Stars ${number(d.stars)}`,
     `Forks ${number(d.forks)}`,
-    `Issues 和 PR ${number(d.openIssues)}`,
-    d.license && `许可证 ${d.license}`,
-    d.pushedAt && `最近推送 ${d.pushedAt.slice(0, 10)}`,
-    d.homepage && `主页 ${d.homepage}`,
-    d.status === 'stale' && '当前显示的是缓存数据',
+    `Issues and PRs ${number(d.openIssues)}`,
+    d.license && `License ${d.license}`,
+    d.pushedAt && `Last push ${d.pushedAt.slice(0, 10)}`,
+    d.status === 'stale' && 'Showing cached data',
   ]
     .filter(Boolean)
-    .join('，');
+    .join(', ');
 }
 
 export class RepoCardElement extends HTMLElement {
-  static observedAttributes = ['repo', 'data-src', 'theme'];
+  static observedAttributes = ['repo', 'data-src', 'theme', 'mode'];
 
   #link = document.createElement('a');
   #canvas = document.createElement('canvas');
@@ -62,6 +72,13 @@ export class RepoCardElement extends HTMLElement {
   /** 数据由外部（展示墙）给定时，自己不再请求。 */
   #preset = false;
   #latest = 0;
+  #wrap = document.createElement('span');
+  #flip = document.createElement('button');
+  #gl: HTMLCanvasElement | null = null;
+  #view: View | null = null;
+  /** 每次拆掉 3D 就加一，让还在路上的初始化作废。 */
+  #epoch = 0;
+  #starting = false;
 
   constructor() {
     super();
@@ -76,7 +93,20 @@ export class RepoCardElement extends HTMLElement {
     this.#text.className = 'text';
     card.append(this.#canvas, shine);
     this.#link.append(card, this.#text);
-    this.attachShadow({ mode: 'open' }).append(style, this.#link);
+    this.#wrap.className = 'wrap';
+    this.#flip.className = 'flip';
+    this.#flip.type = 'button';
+    this.#flip.textContent = '⟲';
+    this.#flip.hidden = true;
+    this.#flip.setAttribute('aria-label', 'Flip card');
+    this.#flip.setAttribute('aria-pressed', 'false');
+    this.#flip.addEventListener('click', () => {
+      const flipped = this.#flip.getAttribute('aria-pressed') !== 'true';
+      this.#flip.setAttribute('aria-pressed', String(flipped));
+      this.#view?.flip(flipped);
+    });
+    this.#wrap.append(this.#link, this.#flip);
+    this.attachShadow({ mode: 'open' }).append(style, this.#wrap);
 
     this.#link.addEventListener('pointermove', (event) => {
       const box = this.#link.getBoundingClientRect();
@@ -86,25 +116,30 @@ export class RepoCardElement extends HTMLElement {
       card.style.setProperty('--ry', `${(x - 0.5) * 10}deg`);
       card.style.setProperty('--mx', `${x * 100}%`);
       card.style.setProperty('--my', `${y * 100}%`);
+      this.#view?.pointer({ x, y });
     });
     this.#link.addEventListener('pointerleave', () => {
       card.style.removeProperty('--rx');
       card.style.removeProperty('--ry');
+      this.#view?.pointer(null);
     });
   }
 
   connectedCallback(): void {
     this.#watchResolution();
     this.#schedule();
+    this.#sync3d();
   }
 
   disconnectedCallback(): void {
     this.#resolution?.removeEventListener('change', this.#onResolution);
+    this.#stop3d();
   }
 
   attributeChangedCallback(name: string, before: string | null, after: string | null): void {
     if (before === after || !this.isConnected) return;
     if (name === 'theme') this.#draw();
+    else if (name === 'mode') this.#sync3d();
     else this.#schedule();
   }
 
@@ -119,11 +154,11 @@ export class RepoCardElement extends HTMLElement {
 
   /** 导出卡面 PNG（不含 CSS 倾斜和高光）。数据还没到时拒绝。 */
   async exportPNG(scale = 2): Promise<Blob> {
-    if (!this.#data) throw new Error('卡片还没有加载完成');
+    if (!this.#data) throw new Error('The card has not finished loading');
     const canvas = document.createElement('canvas');
     renderCard(canvas, this.#theme, this.#data, scale);
     return new Promise((resolve, reject) =>
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('导出失败'))), 'image/png'),
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Export failed'))), 'image/png'),
     );
   }
 
@@ -160,7 +195,7 @@ export class RepoCardElement extends HTMLElement {
     this.dataset.state = 'loading';
     this.#canvas.width = width;
     this.#canvas.height = height;
-    this.#text.textContent = '加载中';
+    this.#text.textContent = 'Loading';
   }
 
   async #load(): Promise<void> {
@@ -204,6 +239,78 @@ export class RepoCardElement extends HTMLElement {
   }
 
   #draw(): void {
-    if (this.#data) renderCard(this.#canvas, this.#theme, this.#data, devicePixelRatio || 1);
+    if (!this.#data) return;
+    renderCard(this.#canvas, this.#theme, this.#data, devicePixelRatio || 1);
+    if (this.#view) this.#view.update(this.#card3d());
+    else this.#sync3d();
+  }
+
+  /** 3D 版用的是同一张卡面，这里只是多给卡背和遮罩。 */
+  #card3d(): Card3D {
+    const theme = this.#theme;
+    const data = this.#data!;
+    return {
+      ...theme.size,
+      radius: theme.radius,
+      material: theme.material,
+      paint: (scale) => ({
+        face: paint(theme, scale, (ctx) => theme.drawFace(ctx, data)),
+        back: paint(theme, scale, (ctx) => theme.drawBack(ctx, data)),
+        mask: paint(theme, scale, (ctx) => theme.drawMask(ctx, data)),
+      }),
+    };
+  }
+
+  /** mode 为 auto（默认）或 3d 时尝试 3D；任何一步失败都留在平面版。 */
+  #sync3d(): void {
+    if (this.getAttribute('mode') === '2d') return this.#stop3d();
+    if (this.#view || this.#starting || !this.#data || !this.isConnected || !('gpu' in navigator)) return;
+    void this.#start3d();
+  }
+
+  async #start3d(): Promise<void> {
+    const epoch = this.#epoch;
+    this.#starting = true;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'gl';
+    canvas.setAttribute('aria-hidden', 'true');
+    try {
+      // 动态加载：只用平面版的页面不会下载这部分代码。
+      const { createView } = await import('./render3d');
+      if (epoch !== this.#epoch) return;
+      this.#link.append(canvas);
+      this.#gl = canvas;
+      const view = await createView(canvas, this.#card3d(), {
+        ready: () => {
+          if (epoch !== this.#epoch) return;
+          this.#wrap.classList.add('three');
+          this.#flip.hidden = false;
+          this.dataset.render = '3d';
+        },
+        lost: () => this.#stop3d(),
+      });
+      if (epoch !== this.#epoch) view?.destroy();
+      else if (view) this.#view = view;
+      else canvas.remove();
+    } catch (error) {
+      console.warn('[repo-deck] 3D 版加载失败', error);
+      canvas.remove();
+    } finally {
+      // 失败后不清 #starting，避免每次重画都重试；主动拆掉时由 #stop3d 清。
+      if (epoch !== this.#epoch) canvas.remove();
+    }
+  }
+
+  #stop3d(): void {
+    this.#epoch++;
+    this.#starting = false;
+    this.#view?.destroy();
+    this.#view = null;
+    this.#gl?.remove();
+    this.#gl = null;
+    this.#wrap.classList.remove('three');
+    this.#flip.hidden = true;
+    this.#flip.setAttribute('aria-pressed', 'false');
+    this.dataset.render = '2d';
   }
 }

@@ -4,7 +4,7 @@ import { deckFixtures } from '../../fixtures/decks';
 test.use({ viewport: { width: 1200, height: 900 }, timezoneId: 'UTC', locale: 'zh-CN' });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/deck.html');
+  await page.goto('/deck.html?mode=2d');
   await expect(page.locator('repo-deck[data-state="ready"]')).toHaveCount(deckFixtures.length);
 });
 

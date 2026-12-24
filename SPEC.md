@@ -43,7 +43,9 @@ interface Theme {
   size: { width: number; height: number };           // 逻辑像素
   fonts?: string[];                                  // 绘制前要等加载完
   drawFace(ctx: CanvasRenderingContext2D, d: CardData): void;
-  drawMask?(ctx: CanvasRenderingContext2D, d: CardData): void;
+  drawBack(ctx: CanvasRenderingContext2D, d: CardData): void;
+  drawMask(ctx: CanvasRenderingContext2D, d: CardData): void;
+  radius: number;                                    // 圆角，3D 网格用
   material: Material;                                // 3D 版的材质参数
 }
 
@@ -89,7 +91,7 @@ interface CardData {
 ## 5. 3D WebGPU 版
 
 - 直接写 WebGPU 和 WGSL，不用 three.js：场景只有一张带厚度的圆角卡片。
-- 效果：随指针倾斜、惯性回正、随视角变化的镭射、边缘高光、点击翻面。卡背由 `seed` 程序化生成。
+- 效果：随指针倾斜、惯性回正、随视角变化的镭射、边缘高光、翻面。点卡面打开仓库，翻面用右下角单独的按钮（键盘可达）。卡背由 `seed` 程序化生成。
 - 整页共用一个 `GPUDevice`；只渲染可见的卡；静止时停止渲染循环。
 - 处理 `device.lost`，失败后退回平面版。
 - 遵守 `prefers-reduced-motion`：关闭自动动画。
@@ -107,7 +109,7 @@ interface CardData {
 | `neon` | 赛博科幻 HUD | 切角面板、霓虹描边 | 半透明玻璃、自发光 | 后续 |
 | `quest` | 冒险任务告示 | 羊皮纸、火漆、手绘感 | 纸张纤维、烫金 | 后续 |
 
-数据映射要有趣但不误导：例如 star 作为“声望”，fork 作为“分身”，issue 作为“待讨伐”，旁边始终保留原始含义或图标。
+卡片上的固定文字一律用英文（仓库描述等来自 GitHub 的内容按原文显示）。数值直接用原始名称（Stars、Forks、Issues + PRs），不另起游戏化叫法；游戏感靠版式、稀有度和材质来表现。
 
 ## 7. 里程碑
 
@@ -131,7 +133,7 @@ interface CardData {
 
 ## 8. 预算与测试
 
-- 平面版核心（含一个主题）gzip 后不超过 20 KB，3D 模块不超过 25 KB。这是初始目标，M2 结束时按实测修订。
+- 平面版核心（含一个主题）gzip 后不超过 20 KB，3D 模块不超过 25 KB。M2 实测：平面版（含 `holo` 和展示墙）约 10 KB，3D 模块约 4.7 KB，预算维持不变。
 - 单元测试：换行、截断、数字格式、稀有度、缓存、URL 过滤。
 - 截图测试：每个主题配每种 fixture，用平面版比对。3D 版只测能否启动和降级，不做逐像素比对。
 

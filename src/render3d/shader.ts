@@ -1,0 +1,84 @@
+export const SHADER = /* wgsl */ `
+struct Uniforms {
+  model: mat4x4f,
+  view: vec4f,      // 画布半宽、半高（世界单位），相机距离，当前倾斜量 0..1
+  material: vec4f,  // holo, roughness, emissive, scanline
+  card: vec4f,      // 宽高比，圆角（以高为 1），像素化块数（横、纵，0 表示关闭）
+}
+
+@group(0) @binding(0) var<uniform> u: Uniforms;
+@group(0) @binding(1) var samp: sampler;
+@group(0) @binding(2) var face: texture_2d<f32>;
+@group(0) @binding(3) var back: texture_2d<f32>;
+@group(0) @binding(4) var mask: texture_2d<f32>;
+
+struct V {
+  @builtin(position) clip: vec4f,
+  @location(0) world: vec3f,
+  @location(1) normal: vec3f,
+  @location(2) uv: vec2f,
+  @location(3) @interpolate(flat) side: f32,
+}
+
+@vertex
+fn vs(@location(0) pos: vec3f, @location(1) normal: vec3f, @location(2) uv: vec2f, @location(3) side: f32) -> V {
+  let world = (u.model * vec4f(pos, 1.0)).xyz;
+  let w = 1.0 - world.z / u.view.z;
+  var out: V;
+  out.clip = vec4f(world.x / u.view.x, world.y / u.view.y, 0.5 * w, w);
+  out.world = world;
+  out.normal = (u.model * vec4f(normal, 0.0)).xyz;
+  out.uv = uv;
+  out.side = side;
+  return out;
+}
+
+@fragment
+fn fs(in: V) -> @location(0) vec4f {
+  var uv = in.uv;
+  if (u.card.z > 0.0) { uv = (floor(uv * u.card.zw) + 0.5) / u.card.zw; }
+
+  // 采样要在统一控制流里做，先全部取出来。
+  let front = textureSample(face, samp, uv).rgb;
+  let rear = textureSample(back, samp, uv).rgb;
+  let m = textureSample(mask, samp, uv).rgb;
+  // 侧边取卡面边框的颜色。
+  let rim = textureSample(face, samp, clamp(in.uv, vec2f(0.012), vec2f(0.988))).rgb;
+
+  let n = normalize(in.normal);
+  let v = normalize(vec3f(0.0, 0.0, u.view.z) - in.world);
+  let l = normalize(vec3f(-0.35, 0.45, 0.82));
+  let tilt = u.view.w;
+
+  if (in.side > 1.5) {
+    return vec4f(rim * (0.55 + 0.45 * max(dot(n, l), 0.0)), 1.0);
+  }
+
+  let isBack = in.side > 0.5;
+  var color = select(front, rear, isBack);
+  let props = select(m, vec3f(0.45, 0.0, 0.5), isBack);
+
+  // 彩虹镭射：相位随视角变化。静止时很淡。
+  let phase = dot(in.uv, vec2f(1.3, 0.8)) * 1.8 + (n.x * 1.9 + n.y * 1.4);
+  let rainbow = 0.5 + 0.5 * cos(6.28318 * (phase + vec3f(0.0, 0.33, 0.67)));
+  let strength = u.material.x * props.r * (0.12 + 0.5 * tilt);
+  color = 1.0 - (1.0 - color) * (1.0 - rainbow * strength);
+
+  // 高光：粗糙的地方弱而散。
+  let rough = clamp(u.material.y * props.b * 1.4, 0.0, 1.0);
+  let half = normalize(l + v);
+  let gloss = pow(max(dot(n, half), 0.0), mix(90.0, 14.0, rough)) * (1.0 - rough) * 0.55;
+  color += vec3f(gloss) * (0.25 + 0.75 * tilt);
+
+  // 边缘高光：到圆角矩形边缘的距离。
+  let size = vec2f(u.card.x, 1.0);
+  let p = abs((in.uv - 0.5) * size) - (size * 0.5 - u.card.y);
+  let inside = -(length(max(p, vec2f(0.0))) + min(max(p.x, p.y), 0.0) - u.card.y);
+  color += vec3f(1.0 - smoothstep(0.0, 0.018, inside)) * (0.08 + 0.4 * tilt);
+
+  color += color * props.g * u.material.z;
+  color *= 1.0 - u.material.w * step(0.5, fract(in.uv.y * 150.0));
+
+  return vec4f(color, 1.0);
+}
+`;
