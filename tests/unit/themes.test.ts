@@ -4,7 +4,7 @@ import { supportsBitmap } from '../../src/themes/pixel/font';
 
 describe('主题', () => {
   it('只有默认主题立刻可用，其他用到才加载，之后直接返回', async () => {
-    expect(themeIds).toEqual(['holo', 'relic', 'pixel', 'ink', 'dither', 'toon', 'dream', 'gilded', 'myth']);
+    expect(themeIds).toEqual(['holo', 'relic', 'pixel', 'ink', 'dither', 'toon', 'dream', 'gilded', 'myth', 'collage']);
     expect(getTheme('holo')).toBe(defaultTheme);
     for (const id of themeIds.slice(1)) {
       const first = getTheme(id);

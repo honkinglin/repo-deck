@@ -15,7 +15,7 @@ for (const fixture of fixtures) {
   });
 }
 
-for (const theme of ['relic', 'pixel', 'ink', 'dither', 'toon', 'dream', 'gilded', 'myth']) {
+for (const theme of ['relic', 'pixel', 'ink', 'dither', 'toon', 'dream', 'gilded', 'myth', 'collage']) {
   test(`主题截图：${theme}`, async ({ page }) => {
     await page.goto(`/?mode=2d&theme=${theme}`);
     await expect(page.locator('repo-card[data-state="ready"]')).toHaveCount(fixtures.length);
@@ -26,7 +26,7 @@ for (const theme of ['relic', 'pixel', 'ink', 'dither', 'toon', 'dream', 'gilded
   });
 }
 
-for (const theme of ['holo', 'relic', 'pixel', 'ink', 'dither', 'toon', 'dream', 'gilded', 'myth']) {
+for (const theme of ['holo', 'relic', 'pixel', 'ink', 'dither', 'toon', 'dream', 'gilded', 'myth', 'collage']) {
   test(`横版截图：${theme}`, async ({ page }) => {
     await page.goto(`/?mode=2d&layout=wide&theme=${theme}`);
     await expect(page.locator('repo-card[data-state="ready"]')).toHaveCount(fixtures.length);

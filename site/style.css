@@ -123,6 +123,19 @@
   --cut: polygon(16px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 16px);
   --nick: polygon(8px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 8px);
 }
+/* 牛皮纸桌面垫着三色油墨，花纹是错开的网点 */
+[data-theme='collage'] {
+  --mat: #6d5324;
+  --mat-deep: #513d19;
+  --panel: #1d1b3a;
+  --well: #100f24;
+  --edge: #35c3cf;
+  --accent: #ffd23f;
+  --print: rgb(255 255 255 / .1);
+  --pattern: radial-gradient(circle, var(--print) 4px, transparent 4.5px) 0 0 / 22px 22px, radial-gradient(circle, var(--print) 4px, transparent 4.5px) 11px 11px / 22px 22px;
+  --cut: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  --nick: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

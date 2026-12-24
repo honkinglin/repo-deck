@@ -14,6 +14,7 @@ const loaders = new Map<string, () => Promise<Theme>>([
   ['dream', () => import('./dream').then((m) => m.dream)],
   ['gilded', () => import('./gilded').then((m) => m.gilded)],
   ['myth', () => import('./myth').then((m) => m.myth)],
+  ['collage', () => import('./collage').then((m) => m.collage)],
 ]);
 
 export const themeIds: readonly string[] = [defaultTheme.id, ...loaders.keys()];
