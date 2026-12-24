@@ -4,7 +4,7 @@ import { toCardData } from '../src/data/card-data';
 import { parseSnapshot } from '../src/data/sanitize';
 import { parseLimit, parseSort } from '../src/data/select';
 import { paint } from '../src/render2d';
-import { themes } from '../src/themes';
+import { getTheme, themeIds } from '../src/themes';
 import { messages, translate } from './i18n';
 import { attributes, embedCode, parseTarget, readState, snapshotFile, writeState, type Mode } from './state';
 
@@ -27,13 +27,12 @@ const snapshotBox = $<HTMLInputElement>('snapshot');
 const scriptUrl = 'https://honkinglin.github.io/repo-deck/repo-card.js';
 
 let state = readState(location.search);
-const themeIds = [...themes.keys()];
 
 /** 主题按钮上的小卡背，用主题自己的画法。 */
 const sample = toCardData(parseSnapshot({ stars: 10_000 }, { owner: 'repo', name: 'deck' }), 'ok', null, null);
 
 /** 同一个仓库的三种卡面，一种主题一张。 */
-const slots = [...themes].map(([id, theme]) => {
+const slots = themeIds.map((id) => {
   const slot = document.createElement('div');
   slot.className = 'slot';
   slot.dataset.card = id;
@@ -54,9 +53,17 @@ const slots = [...themes].map(([id, theme]) => {
   input.name = 'theme';
   input.value = id;
   name.textContent = id;
-  const thumb = paint(theme, (56 * Math.max(devicePixelRatio, 2)) / theme.size.width, (ctx) => theme.drawBack(ctx, sample));
-  thumb.setAttribute('aria-hidden', 'true');
-  label.append(input, thumb, name);
+  // 主题下载完之前先占好位置，免得页面跳动。
+  const empty = document.createElement('canvas');
+  empty.width = 320;
+  empty.height = 448;
+  empty.setAttribute('aria-hidden', 'true');
+  void Promise.resolve(getTheme(id)).then((theme) => {
+    const thumb = paint(theme, (56 * Math.max(devicePixelRatio, 2)) / theme.size.width, (ctx) => theme.drawBack(ctx, sample));
+    thumb.setAttribute('aria-hidden', 'true');
+    empty.replaceWith(thumb);
+  });
+  label.append(input, empty, name);
   $('themes').append(label);
   return { id, slot };
 });

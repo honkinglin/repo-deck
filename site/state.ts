@@ -1,6 +1,6 @@
 import { parseRepoId, parseUser } from '../src/data/repo-id';
 import { DEFAULT_LIMIT, parseLimit, parseSort, type DeckSort } from '../src/data/select';
-import { defaultTheme, themes } from '../src/themes';
+import { defaultTheme, themeIds } from '../src/themes';
 import type { Lang } from './i18n';
 
 export type Mode = 'auto' | '2d' | '3d';
@@ -45,7 +45,7 @@ export function readState(search: string): State {
     lang: params.get('lang') === 'zh' ? 'zh' : 'en',
     kind: parsed?.kind ?? 'card',
     target: parsed?.target ?? '',
-    theme: themes.has(theme) ? theme : defaultTheme.id,
+    theme: themeIds.includes(theme) ? theme : defaultTheme.id,
     wide: params.get('layout') !== 'tall',
     mode: mode === '2d' || mode === '3d' ? mode : 'auto',
     sort: parseSort(params.get('sort')),

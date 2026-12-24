@@ -6,11 +6,7 @@
   "outputDirectory": "dist-site",
   "headers": [
     {
-      "source": "/repo-card.js",
-      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
-    },
-    {
-      "source": "/repo-card-3d.js",
+      "source": "/(repo-card.*\\.js)",
       "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
     }
   ]

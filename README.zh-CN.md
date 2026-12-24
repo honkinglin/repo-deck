@@ -19,7 +19,7 @@
 <repo-card repo="vitejs/vite" theme="holo"></repo-card>
 ```
 
-不用安装，也不用申请令牌。脚本没有运行时依赖，3D 部分只在用到时才下载。
+不用安装，也不用申请令牌。脚本没有运行时依赖，3D 部分和 `holo` 以外的主题只在用到时才下载。
 
 想展示某个用户的一面卡片墙，用 `<repo-deck>`：
 
@@ -80,7 +80,7 @@
 
 ## 自己托管
 
-运行 `pnpm install` 和 `pnpm build`，把 `dist/` 里的 `repo-card.js` 和 `repo-card-3d.js` 复制到你的服务器，两个文件要放在同一个目录。
+运行 `pnpm install` 和 `pnpm build`，把 `dist/` 里所有 `repo-card*.js` 文件复制到你的服务器，放在同一个目录：`repo-card.js` 会从那里加载 3D 部分和其他主题。
 
 ## 开发
 

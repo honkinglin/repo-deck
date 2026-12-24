@@ -19,7 +19,7 @@ Paste this where you want the card to appear:
 <repo-card repo="vitejs/vite" theme="holo"></repo-card>
 ```
 
-There is nothing to install and no token to create. The script has no runtime dependencies, and the 3D code is only downloaded when a card uses it.
+There is nothing to install and no token to create. The script has no runtime dependencies, and the 3D code and each extra theme are only downloaded when a card uses them.
 
 To show a wall of someone's repositories, use `<repo-deck>`:
 
@@ -80,7 +80,7 @@ Walls work the same way with `deck.json`. Snapshots do not update by themselves,
 
 ## Host it yourself
 
-Run `pnpm install` and `pnpm build`, then copy `repo-card.js` and `repo-card-3d.js` from `dist/` to your server. Keep both files in the same folder.
+Run `pnpm install` and `pnpm build`, then copy every `repo-card*.js` file from `dist/` to your server. Keep them in the same folder: `repo-card.js` loads the 3D code and the themes from there.
 
 ## Development
 

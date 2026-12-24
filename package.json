@@ -13,10 +13,10 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "build": "vite build -c vite.lib.config.ts",
+    "build": "node scripts/build-lib.mjs",
     "size": "pnpm build && node scripts/size.mjs",
     "dev:site": "vite -c vite.site.config.ts",
-    "build:site": "vite build -c vite.site.config.ts && vite build -c vite.lib.config.ts --outDir dist-site --emptyOutDir false",
+    "build:site": "vite build -c vite.site.config.ts && node scripts/build-lib.mjs dist-site",
     "preview:site": "vite preview -c vite.site.config.ts"
   },
   "devDependencies": {

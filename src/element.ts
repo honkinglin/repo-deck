@@ -6,7 +6,7 @@ import { parseSnapshot } from './data/sanitize';
 import type { CardData, RepoSnapshot } from './data/types';
 import { paint, renderCard } from './render2d';
 import type { Card3D, View } from './render3d';
-import { defaultTheme, themes } from './themes';
+import { defaultTheme, getTheme } from './themes';
 import { failureText, fullName } from './themes/status-text';
 import type { Theme } from './themes/types';
 import { BaseElement } from './base-element';
@@ -22,6 +22,7 @@ a:focus-visible { outline: 3px solid #4c9aff; outline-offset: 3px; }
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 canvas { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .card, .shine { border-radius: inherit; }
+:host([data-state='loading']) .card canvas { background: rgb(128 128 128 / .2); }
 .shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s;
   background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .25), transparent 55%); }
 a:hover .shine { opacity: 1; }
@@ -78,6 +79,13 @@ export class RepoCardElement extends BaseElement {
   /** 数据由外部（展示墙）给定时，自己不再请求。 */
   #preset = false;
   #latest = 0;
+  /** 正在用的主题。换主题时，新的下载完之前仍是旧的。 */
+  #look: Theme = defaultTheme;
+  /** 每次换主题就加一，让还在路上的旧选择作废。 */
+  #choice = 0;
+  #themeDone: Promise<void> | null = null;
+  #loaded = false;
+  #painted = false;
   #wrap = document.createElement('span');
   #flip = document.createElement('button');
   #gl: HTMLCanvasElement | null = null;
@@ -156,14 +164,17 @@ export class RepoCardElement extends BaseElement {
   }
 
   attributeChangedCallback(name: string, before: string | null, after: string | null): void {
-    if (before === after || !this.isConnected) return;
+    if (before === after) return;
+    // 展示墙会先设好主题、给数据，再放进页面，所以主题不等连接。
+    if (name === 'theme') return this.#chooseTheme();
+    if (!this.isConnected) return;
     if (name === 'layout') {
       // 重新量一次：先当作放得下，量完再决定。
       this.#narrow = false;
       this.#room.disconnect();
       this.#room.observe(this.#probe);
     }
-    if (name === 'theme' || name === 'layout') this.#draw();
+    if (name === 'layout') this.#draw();
     else if (name === 'mode') this.#sync3d();
     else this.#schedule();
   }
@@ -174,7 +185,8 @@ export class RepoCardElement extends BaseElement {
     this.#prepare();
     const version = ++this.#version;
     await this.#show(result, version, true);
-    if (version === this.#version) this.dataset.state = 'ready';
+    await this.#themeDone;
+    if (version === this.#version) this.#finish();
   }
 
   /** 当前仓库的快照，可存成 card.json 供 data-src 使用；没有数据时为 null。 */
@@ -184,7 +196,7 @@ export class RepoCardElement extends BaseElement {
 
   /** 导出卡面 PNG（不含 CSS 倾斜和高光）。数据还没到时拒绝。 */
   async exportPNG(scale = 2): Promise<Blob> {
-    if (!this.#data) throw new Error('The card has not finished loading');
+    if (!this.#data || this.#themeDone) throw new Error('The card has not finished loading');
     const canvas = document.createElement('canvas');
     renderCard(canvas, this.#theme, this.#data, scale);
     return new Promise((resolve, reject) =>
@@ -198,8 +210,33 @@ export class RepoCardElement extends BaseElement {
   }
 
   get #theme(): Theme {
-    const theme = themes.get(this.getAttribute('theme') ?? '') ?? defaultTheme;
-    return (!this.#tall && !this.#narrow && theme.wide) || theme;
+    return (!this.#tall && !this.#narrow && this.#look.wide) || this.#look;
+  }
+
+  #chooseTheme(): void {
+    const choice = ++this.#choice;
+    const use = (theme: Theme) => {
+      if (choice !== this.#choice) return;
+      this.#themeDone = null;
+      this.#look = theme;
+      this.#draw();
+      this.#settle();
+    };
+    const theme = getTheme(this.getAttribute('theme') ?? '');
+    if (theme instanceof Promise) {
+      this.#themeDone = theme.then(use);
+      this.#settle();
+    } else use(theme);
+  }
+
+  /** 数据和主题都到齐才算 ready。 */
+  #settle(): void {
+    if (this.#loaded) this.dataset.state = this.#themeDone ? 'loading' : 'ready';
+  }
+
+  #finish(): void {
+    this.#loaded = true;
+    this.#settle();
   }
 
   #onResolution = (): void => {
@@ -228,6 +265,8 @@ export class RepoCardElement extends BaseElement {
     this.#applyShape();
     if (this.#data) return;
     const { width, height } = this.#theme.size;
+    this.#loaded = false;
+    this.#painted = false;
     this.dataset.state = 'loading';
     this.#canvas.width = width;
     this.#canvas.height = height;
@@ -254,7 +293,7 @@ export class RepoCardElement extends BaseElement {
     else if (parsed) await loader.load(parsed, show);
     else show({ status: 'not-found', snapshot: parseSnapshot(null, id), retryAt: null });
     await Promise.all(tasks);
-    if (version === this.#version) this.dataset.state = 'ready';
+    if (version === this.#version) this.#finish();
   }
 
   async #show(result: LoadResult, version: number, linked: boolean): Promise<void> {
@@ -287,7 +326,9 @@ export class RepoCardElement extends BaseElement {
 
   #draw(): void {
     this.#applyShape();
-    if (!this.#data) return;
+    // 第一次画要等主题，免得先闪一下默认卡面；之后换主题时先留着旧卡面。
+    if (!this.#data || (this.#themeDone && !this.#painted)) return;
+    this.#painted = true;
     renderCard(this.#canvas, this.#theme, this.#data, devicePixelRatio || 1);
     if (this.#view) this.#view.update(this.#card3d());
     else this.#sync3d();
@@ -312,7 +353,7 @@ export class RepoCardElement extends BaseElement {
   /** mode 为 auto（默认）或 3d 时尝试 3D；任何一步失败都留在平面版。 */
   #sync3d(): void {
     if (this.getAttribute('mode') === '2d') return this.#stop3d();
-    if (this.#view || this.#starting || !this.#data || !this.isConnected || !('gpu' in navigator)) return;
+    if (this.#view || this.#starting || !this.#painted || !this.isConnected || !('gpu' in navigator)) return;
     void this.#start3d();
   }
 
