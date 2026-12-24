@@ -43,7 +43,7 @@ To show a wall of someone's repositories, use `<repo-deck>`:
 | `mode` | `2d` to turn off 3D | 3D when available |
 | `data-src` | URL of a snapshot file, see [Rate limits](#rate-limits) | |
 
-A wide card switches to the tall one when it has less than 400px of space, so the text stays readable on phones. Cards in a `<repo-deck>` are always tall.
+A wide card switches to the tall one when it has less than 400px of space, so the text stays readable on phones.
 
 ![Tall holo, relic and pixel cards](docs/images/themes.png)
 
@@ -54,7 +54,7 @@ A wide card switches to the tall one when it has less than 400px of space, so th
 | `user` | A user or organization | |
 | `sort` | `stars`, `pushed`, `name` | `stars` |
 | `limit` | 1 to 100 | `12` |
-| `theme`, `mode`, `data-src` | Same as `<repo-card>` | |
+| `theme`, `layout`, `mode`, `data-src` | Same as `<repo-card>` | |
 
 The wall leaves out forks. It picks from the 100 most recently pushed repositories, so older ones may be missing for accounts with more than 100.
 

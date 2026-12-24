@@ -146,8 +146,7 @@ function render(rebuild: boolean): void {
   $<HTMLInputElement>('limit').value = String(state.limit);
   snapshotBox.checked = state.snapshot;
   $('deck-options').hidden = !isDeck;
-  $('layout-options').hidden = isDeck;
-  $('layout-hint').hidden = isDeck || !state.wide;
+  $('layout-hint').hidden = !state.wide;
   $('mode-hint').hidden = state.mode !== '3d' || 'gpu' in navigator;
   pngButton.hidden = isDeck;
   fan.hidden = isDeck;

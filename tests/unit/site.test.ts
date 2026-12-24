@@ -40,11 +40,12 @@ describe('嵌入代码', () => {
     );
   });
 
-  it('默认横版，且只写在单卡上', () => {
+  it('单卡和展示墙都默认横版，竖版才写出来', () => {
     expect(writeState(readState('?q=a/b&layout=wide'))).toBe('?q=a/b');
     expect(embedCode(readState('?q=a/b'), 'u')).toContain('<repo-card repo="a/b" theme="holo"></repo-card>');
-    expect(embedCode(readState('?q=a&layout=tall'), 'u')).not.toContain('layout');
-    expect(writeState(readState('?q=a&layout=tall'))).toBe('?q=a');
+    expect(embedCode(readState('?q=a'), 'u')).not.toContain('layout');
+    expect(embedCode(readState('?q=a&layout=tall'), 'u')).toContain('<repo-deck user="a" theme="holo" layout="tall"></repo-deck>');
+    expect(writeState(readState('?q=a&layout=tall'))).toBe('?q=a&layout=tall');
   });
 });
 

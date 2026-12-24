@@ -27,6 +27,18 @@ test('排序、数量、列表语义', async ({ page }) => {
   await expect(page.locator(`${cards('deck-normal')} a`).first()).toHaveAttribute('href', /\/medium$/);
 });
 
+test('默认横版，可切竖版；放不下时自动换竖版', async ({ page }) => {
+  const deck = page.locator('[data-fixture="deck-normal"] repo-deck');
+  const shapes = () => page.locator(cards('deck-normal')).evaluateAll((all) => all.map((c) => `${(c as HTMLElement).dataset.shape} ${(c as HTMLElement).offsetWidth}`));
+  expect(await shapes()).toEqual(Array(3).fill('wide 480'));
+  await deck.evaluate((el) => el.setAttribute('layout', 'tall'));
+  expect(await shapes()).toEqual(Array(3).fill('undefined 320'));
+  await deck.evaluate((el) => el.removeAttribute('layout'));
+  expect(await shapes()).toEqual(Array(3).fill('wide 480'));
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(page.locator(`${cards('deck-normal')}[data-shape="compact"]`)).toHaveCount(3);
+});
+
 for (const id of ['deck-empty', 'deck-missing', 'deck-limited']) {
   test(`提示卡截图：${id}`, async ({ page }) => {
     await expect(page.locator(cards(id))).toHaveScreenshot(`${id}.png`);

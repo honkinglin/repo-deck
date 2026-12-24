@@ -73,7 +73,7 @@ interface CardData {
 ### 展示墙 `<repo-deck>`
 
 - 整面墙只请求一次 `GET /users/{user}/repos?per_page=100&sort=pushed`，不为单张卡再发请求。用户和组织都适用。
-- 属性：`user`（必填）、`theme`、`mode`、`limit`（默认 12，最大 100）、`sort`（`stars` 默认，或 `pushed`、`name`）。
+- 属性：`user`（必填）、`theme`、`mode`、`layout`（默认横版，`tall` 为竖版）、`limit`（默认 12，最大 100）、`sort`（`stars` 默认，或 `pushed`、`name`）。
 - 默认不显示 fork。
 - 排序在浏览器里做。仓库超过 100 个时，只在最近推送的 100 个里挑选，不翻页。README 要写明这一点。
 - 复用单卡的 `CardData`、主题和缓存规则；同一头像只加载一次。

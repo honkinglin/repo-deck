@@ -6,6 +6,7 @@ const main = document.querySelector('#decks')!;
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode');
 const theme = params.get('theme');
+const layout = params.get('layout');
 
 for (const fixture of deckFixtures) {
   const section = document.createElement('section');
@@ -18,6 +19,7 @@ for (const fixture of deckFixtures) {
   deck.setAttribute('user', fixture.user);
   if (mode) deck.setAttribute('mode', mode);
   if (theme) deck.setAttribute('theme', theme);
+  if (layout) deck.setAttribute('layout', layout);
 
   section.append(title, deck);
   main.append(section);

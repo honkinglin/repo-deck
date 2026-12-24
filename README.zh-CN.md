@@ -43,7 +43,7 @@
 | `mode` | `2d`，关闭 3D | 能用 3D 就用 3D |
 | `data-src` | 快照文件的网址，见[请求额度](#请求额度) | |
 
-横版卡片的可用宽度不到 400 像素时会换成竖版，手机上也能看清文字。`<repo-deck>` 里的卡片始终是竖版。
+横版卡片的可用宽度不到 400 像素时会换成竖版，手机上也能看清文字。
 
 ![竖版的 holo、relic、pixel 卡面](docs/images/themes.png)
 
@@ -54,7 +54,7 @@
 | `user` | 用户名或组织名 | |
 | `sort` | `stars`、`pushed`、`name` | `stars` |
 | `limit` | 1 到 100 | `12` |
-| `theme`、`mode`、`data-src` | 同 `<repo-card>` | |
+| `theme`、`layout`、`mode`、`data-src` | 同 `<repo-card>` | |
 
 展示墙不包含 fork。它只从最近推送的 100 个仓库里挑选，仓库超过 100 个时，较早的可能不会出现。
 

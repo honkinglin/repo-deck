@@ -8,14 +8,19 @@ import { RepoCardElement } from './element';
 
 const CSS = `
 :host { display: block; }
-ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 20px; margin: 0; padding: 0; list-style: none; }
+/* 每列不能窄于 400px，否则横版卡会自动换成竖版。 */
+ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  gap: 16px; margin: 0; padding: 0; list-style: none; }
 li { display: flex; justify-content: center; min-width: 0; }
-repo-card { width: 100%; max-width: 320px; }
+repo-card { width: 100%; max-width: 480px; }
+:host([layout='tall']) ul { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 20px; }
+:host([layout='tall']) repo-card { max-width: 320px; }
 `;
 
 export class RepoDeckElement extends BaseElement {
-  static observedAttributes = ['user', 'data-src', 'theme', 'mode', 'limit', 'sort'];
+  static observedAttributes = ['user', 'data-src', 'theme', 'mode', 'layout', 'limit', 'sort'];
+  /** 原样传给每张卡的属性 */
+  static #look = ['theme', 'mode', 'layout'];
 
   #list = document.createElement('ul');
   #cards = new Map<string, RepoCardElement>();
@@ -43,14 +48,12 @@ export class RepoDeckElement extends BaseElement {
 
   attributeChangedCallback(name: string, before: string | null, after: string | null): void {
     if (before === after || !this.isConnected) return;
-    if (name === 'theme' || name === 'mode') for (const card of this.#cards.values()) this.#passLook(card);
+    if (RepoDeckElement.#look.includes(name)) for (const card of this.#cards.values()) this.#passLook(card);
     else this.#schedule();
   }
 
   #passLook(card: RepoCardElement): void {
-    // 展示墙是多列网格，固定用竖版。
-    card.setAttribute('layout', 'tall');
-    for (const name of ['theme', 'mode']) {
+    for (const name of RepoDeckElement.#look) {
       const value = this.getAttribute(name);
       if (value === null) card.removeAttribute(name);
       else card.setAttribute(name, value);

@@ -117,7 +117,7 @@ test('首页示例不消耗 API 额度；点后面的牌会换到最前', async 
   expect(calls).toEqual([]);
 });
 
-test('横竖切换：预览、代码、网址和导出同步，展示墙没有这个选项', async ({ page }) => {
+test('横竖切换：预览、代码、网址和导出同步，展示墙也一样', async ({ page }) => {
   const calls = await stub(page);
   await page.goto(`${SITE}?q=demo-user/normal&mode=2d`);
   const front = page.locator(FRONT);
@@ -152,7 +152,14 @@ test('横竖切换：预览、代码、网址和导出同步，展示墙没有�
 
   await page.getByLabel('Repository or username').fill('deck-many');
   await page.getByRole('button', { name: 'Create' }).click();
-  await expect(page.getByRole('radio', { name: 'Wide' })).toBeHidden();
+  const wall = page.locator('repo-deck repo-card');
+  await expect(wall).toHaveCount(12);
+  await expect(page.getByRole('radio', { name: 'Tall' })).toBeChecked();
+  await expect(page.locator('repo-deck repo-card[data-shape]')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Wide' }).check();
+  await expect(page.locator('repo-deck repo-card[data-shape="wide"]')).toHaveCount(12);
+  await expect(page.locator('#code')).not.toContainText('layout');
+  expect(calls).toHaveLength(2);
 });
 
 test('默认英文；切到中文后网址、文案同步，不重新加载卡片', async ({ page }) => {
