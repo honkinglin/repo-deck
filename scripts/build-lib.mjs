@@ -32,8 +32,8 @@ const bundle = (entry, fileName, plugins = []) =>
       outDir,
       emptyOutDir: false,
       lib: { entry, formats: ['es'], fileName: () => fileName },
-      // 3D 版单独成块，和主文件放在一起，用相对路径加载。
-      rollupOptions: { output: { chunkFileNames: 'repo-card-3d.js' } },
+      // 3D 版和 emoji 对照表单独成块，和主文件放在一起，用相对路径加载。
+      rollupOptions: { output: { chunkFileNames: (chunk) => (chunk.name === 'emoji-table' ? 'repo-card-emoji.js' : 'repo-card-3d.js') } },
       minify: true,
     },
   });

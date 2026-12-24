@@ -80,7 +80,7 @@
 
 ## 自己托管
 
-运行 `pnpm install` 和 `pnpm build`，把 `dist/` 里所有 `repo-card*.js` 文件复制到你的服务器，放在同一个目录：`repo-card.js` 会从那里加载 3D 部分和其他主题。
+运行 `pnpm install` 和 `pnpm build`，把 `dist/` 里所有 `repo-card*.js` 文件复制到你的服务器，放在同一个目录：`repo-card.js` 会从那里加载 3D 部分、其他主题和 emoji 对照表。
 
 ## 开发
 

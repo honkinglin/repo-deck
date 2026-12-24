@@ -82,3 +82,30 @@ test('主题下载失败时退回默认主题', async ({ page }) => {
   expect(await face(page, 0)).toBe(await face(page, 1));
   expect(errors).toEqual([]);
 });
+
+const withDescription = (page: Page, description: string) =>
+  page.route('**/emoji.json', (route) => route.fulfill({ json: { owner: 'demo', name: 'emoji', stars: 40, description } }));
+const emojiCard = '<repo-card data-src="./emoji.json" mode="2d"></repo-card>';
+
+test('描述里的 emoji 短代码会换成 emoji，对照表用到才下载', async ({ page }) => {
+  await withDescription(page, ':rice: react <b>高仿</b>饿了么 :octocat:');
+  const scripts = await embed(page, card('holo'));
+  await expect(page.locator('repo-card[data-state="ready"]')).toHaveCount(1);
+  expect(scripts()).toEqual(['repo-card.js']);
+
+  await page.locator('body').evaluate((body, html) => body.insertAdjacentHTML('beforeend', html), emojiCard);
+  const target = page.locator('repo-card').nth(1);
+  await expect(target).toHaveAttribute('data-state', 'ready');
+  await expect(target.locator('a')).toContainText('🍚 react <b>高仿</b>饿了么 :octocat:');
+  expect(scripts()).toEqual(['repo-card-emoji.js', 'repo-card.js']);
+  // 导出的快照保留原文。
+  expect(await target.evaluate((el) => (el as HTMLElement & { snapshot: { description: string } }).snapshot.description)).toContain(':rice:');
+});
+
+test('对照表下载失败时保留原文', async ({ page }) => {
+  await withDescription(page, ':rice: demo');
+  await page.route('**/repo-card-emoji.js', (route) => route.abort());
+  await embed(page, emojiCard);
+  await expect(page.locator('repo-card')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('repo-card a')).toContainText(':rice: demo');
+});

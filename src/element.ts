@@ -10,6 +10,7 @@ import { defaultTheme, getTheme } from './themes';
 import { failureText, fullName } from './themes/status-text';
 import type { Theme } from './themes/types';
 import { BaseElement } from './base-element';
+import { emojify } from './text/emoji';
 
 const CSS = `
 :host { display: inline-block; width: 320px; max-width: 100%; vertical-align: top; }
@@ -302,11 +303,14 @@ export class RepoCardElement extends BaseElement {
     const { snapshot, status, retryAt } = result;
     if (linked) this.#link.href = snapshot.url;
     this.#snapshot = status === 'ok' || status === 'stale' ? snapshot : null;
-    this.#apply(toCardData(snapshot, status, this.#data?.avatar ?? null, retryAt));
-    const avatar = await loadAvatar(snapshot.avatarUrl);
+    // 快照保留原文，只在显示时把短代码换成 emoji。
+    const emoji = emojify(snapshot.description ?? '');
+    const shown = (text: string): RepoSnapshot => ({ ...snapshot, description: text || null });
+    this.#apply(toCardData(typeof emoji === 'string' ? shown(emoji) : snapshot, status, this.#data?.avatar ?? null, retryAt));
+    const [avatar, description] = await Promise.all([loadAvatar(snapshot.avatarUrl), emoji]);
     // 旧数据的头像晚到时，不能盖掉新数据。
     if (version !== this.#version || order !== this.#latest) return;
-    this.#apply(toCardData(snapshot, status, avatar, retryAt));
+    this.#apply(toCardData(shown(description), status, avatar, retryAt));
   }
 
   #apply(data: CardData): void {

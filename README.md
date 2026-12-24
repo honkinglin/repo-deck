@@ -80,7 +80,7 @@ Walls work the same way with `deck.json`. Snapshots do not update by themselves,
 
 ## Host it yourself
 
-Run `pnpm install` and `pnpm build`, then copy every `repo-card*.js` file from `dist/` to your server. Keep them in the same folder: `repo-card.js` loads the 3D code and the themes from there.
+Run `pnpm install` and `pnpm build`, then copy every `repo-card*.js` file from `dist/` to your server. Keep them in the same folder: `repo-card.js` loads the 3D code, the themes and the emoji names from there.
 
 ## Development
 

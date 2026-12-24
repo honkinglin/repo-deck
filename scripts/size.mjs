@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const budgets = { 'repo-card.js': 20 * 1024, 'repo-card-3d.js': 25 * 1024 };
+const budgets = { 'repo-card.js': 20 * 1024, 'repo-card-3d.js': 25 * 1024, 'repo-card-emoji.js': 16 * 1024 };
 /** 其余文件都是按需加载的主题 */
 const themeBudget = 5 * 1024;
 
