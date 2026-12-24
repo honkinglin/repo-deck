@@ -83,6 +83,15 @@ function stepped(ctx: Ctx, x: number, y: number, w: number, h: number, s: number
   ctx.closePath();
 }
 
+/** 只画在扇面区域里。WebKit 单用矩形裁剪时会漏出弧线，所以先按台阶边线裁一次。 */
+function clipField(ctx: Ctx, L: Layout) {
+  stepped(ctx, 10, 10, L.w - 20, L.h - 20, 6);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.rect(0, 0, L.field.w, L.field.h);
+  ctx.clip();
+}
+
 /** 扇面：一条实、一条空的楔形，外加长短交替的金线和同心弧。color 由遮罩复用。 */
 function fan(ctx: Ctx, L: Layout, d: CardData, color: string) {
   const { x, floor } = L.niche;
@@ -241,11 +250,7 @@ function face(ctx: Ctx, L: Layout, d: CardData) {
   }
 
   ctx.save();
-  stepped(ctx, 10, 10, L.w - 20, L.h - 20, 6);
-  ctx.clip();
-  ctx.beginPath();
-  ctx.rect(0, 0, field.w, field.h);
-  ctx.clip();
+  clipField(ctx, L);
   box(ctx, 0, 0, W, L.h, 0, SOOT);
   fan(ctx, L, d, GOLD);
   const { x, floor, r } = L.niche;
@@ -343,7 +348,7 @@ function back(ctx: Ctx, L: Layout, d: CardData) {
 
 // 只有金线、边框和台座反光、闪金，底面和文字保持哑光。
 function faceMask(ctx: Ctx, L: Layout, d: CardData) {
-  const { w: W, h: H, field } = L;
+  const { w: W, h: H } = L;
   const matte = mask(0, 0, 235);
   const gold = mask(120, 0, 20);
   box(ctx, 0, 0, W, H, 0, mask(60, 0, 30));
@@ -351,9 +356,7 @@ function faceMask(ctx: Ctx, L: Layout, d: CardData) {
   if (!failureText(d)) {
     const { x, floor, r } = L.niche;
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, field.w, field.h);
-    ctx.clip();
+    clipField(ctx, L);
     fan(ctx, L, d, gold);
     box(ctx, 0, floor, W, H, 0, matte);
     niche(ctx, x, floor, r, gold);
