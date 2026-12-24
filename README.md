@@ -80,6 +80,20 @@ If your page has many cards or many visitors, use a snapshot file so that no API
 
 Walls work the same way with `deck.json`. Snapshots do not update by themselves, so download a new one when you want fresh numbers. Avatars are still loaded from GitHub.
 
+## Install from npm
+
+If your site has a build step, you can install the package instead of loading the script from our address:
+
+```bash
+npm install repo-deck
+```
+
+```js
+import 'repo-deck';
+```
+
+Then use `<repo-card>` and `<repo-deck>` as above. TypeScript types are included. The import is safe during server-side rendering, and the cards appear once the page runs in a browser.
+
 ## Host it yourself
 
 Run `pnpm install` and `pnpm build`, then copy every `repo-card*.js` file from `dist/` to your server. Keep them in the same folder: `repo-card.js` loads the 3D code, the themes and the emoji names from there.
@@ -97,6 +111,10 @@ You need Node.js 22.12 or later and pnpm.
 | `pnpm test:e2e` | Run browser tests. The reference screenshots are for macOS |
 | `pnpm release` | Build the library into `site/public/v1`, the files that websites load. Run it when a change is ready for everyone, then commit the result |
 | `pnpm size` | Build the library and check its size |
+
+## Contributing
+
+New themes are welcome. The [theme guide](CONTRIBUTING.md) has a complete example to start from.
 
 ## License
 

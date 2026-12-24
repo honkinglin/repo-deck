@@ -1,12 +1,46 @@
 {
   "name": "repo-deck",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
+  "description": "Turn GitHub repositories into game-styled collectible cards. Web components with a flat Canvas version and WebGPU 3D.",
+  "keywords": [
+    "github",
+    "github-card",
+    "trading-cards",
+    "web-components",
+    "custom-elements",
+    "webgpu",
+    "canvas"
+  ],
+  "homepage": "https://honkinglin.github.io/repo-deck/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/honkinglin/repo-deck.git"
+  },
+  "bugs": "https://github.com/honkinglin/repo-deck/issues",
   "license": "MIT",
+  "author": "honkinglin",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/repo-card.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./types/index.d.ts",
+  "unpkg": "./dist/repo-card.js",
+  "jsdelivr": "./dist/repo-card.js",
+  "files": [
+    "dist/*.js",
+    "types"
+  ],
   "packageManager": "pnpm@10.15.1",
-  "engines": {
-    "node": ">=22.12"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.12",
+      "onFail": "warn"
+    }
   },
   "scripts": {
     "dev": "vite",
@@ -18,7 +52,9 @@
     "size": "pnpm build && node scripts/size.mjs",
     "dev:site": "vite -c vite.site.config.ts",
     "build:site": "vite build -c vite.site.config.ts && node scripts/build-lib.mjs dist-site",
-    "preview:site": "vite preview -c vite.site.config.ts"
+    "preview:site": "vite preview -c vite.site.config.ts",
+    "prepack": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && pnpm size",
+    "prepublishOnly": "pnpm typecheck && pnpm test"
   },
   "devDependencies": {
     "@fontsource/chakra-petch": "^5.3.1",

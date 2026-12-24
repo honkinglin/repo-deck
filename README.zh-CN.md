@@ -80,6 +80,20 @@
 
 展示墙用法相同，文件名是 `deck.json`。快照不会自动更新，想要新数据时重新下载。头像仍从 GitHub 加载。
 
+## 用 npm 安装
+
+如果你的网站有构建步骤，可以安装 npm 包，不必从我们的地址加载脚本：
+
+```bash
+npm install repo-deck
+```
+
+```js
+import 'repo-deck';
+```
+
+之后照上面的写法使用 `<repo-card>` 和 `<repo-deck>`。包里带有 TypeScript 类型。服务端渲染时导入不会报错，卡片在浏览器里运行后出现。
+
 ## 自己托管
 
 运行 `pnpm install` 和 `pnpm build`，把 `dist/` 里所有 `repo-card*.js` 文件复制到你的服务器，放在同一个目录：`repo-card.js` 会从那里加载 3D 部分、其他主题和 emoji 对照表。
@@ -97,6 +111,10 @@
 | `pnpm test:e2e` | 运行浏览器测试，基准截图是 macOS 的 |
 | `pnpm release` | 把卡片库打包到 `site/public/v1`，也就是各网站实际加载的文件。改动准备好给所有人用时运行，再提交结果 |
 | `pnpm size` | 构建卡片库并检查体积 |
+
+## 参与贡献
+
+欢迎贡献新主题。[主题指南](CONTRIBUTING.zh-CN.md)里有一个可以直接改的完整示例。
 
 ## 许可证
 

@@ -34,7 +34,8 @@ const bundle = (entry, fileName, plugins = []) =>
       lib: { entry, formats: ['es'], fileName: () => fileName },
       // 3D 版和 emoji 对照表单独成块，和主文件放在一起，用相对路径加载。
       // build.minify 对 ES 库会保留空白和注释，要在 output 里再开一次才是完整压缩。
-      rollupOptions: { output: { minify: true, chunkFileNames: (chunk) => (chunk.name === 'emoji-table' ? 'repo-card-emoji.js' : 'repo-card-3d.js') } },
+      // legal 保留第三方代码的许可声明（emoji 表）。
+      rollupOptions: { output: { minify: true, comments: { legal: true }, chunkFileNames: (chunk) => (chunk.name === 'emoji-table' ? 'repo-card-emoji.js' : 'repo-card-3d.js') } },
       minify: true,
     },
   });
