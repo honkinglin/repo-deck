@@ -6,7 +6,7 @@ Turn any public GitHub repository into a collectible card for your website. Card
 
 ![The same repository as holo, relic and pixel cards](docs/images/themes.png)
 
-**[Make a card](https://honkinglin.github.io/repo-deck/)**: enter a repository, pick a look, and copy the code. The page is in Chinese.
+**[Make a card](https://honkinglin.github.io/repo-deck/)**: enter a repository, pick a theme, and copy the code.
 
 ## Quick start
 
@@ -66,7 +66,7 @@ Cards read public data from the GitHub API directly in the visitor's browser. Gi
 
 If your page has many cards or many visitors, use a snapshot file so that no API requests are made:
 
-1. In the [generator](https://honkinglin.github.io/repo-deck/), select the snapshot option (使用快照文件) and click 下载快照 to download the file.
+1. In the [generator](https://honkinglin.github.io/repo-deck/), select **Use a snapshot file** and click **Download snapshot**.
 2. Put `card.json` next to your page.
 3. Point the card to it:
 

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { zh } from '../../site/i18n';
+import html from '../../site/index.html?raw';
 import { embedCode, parseTarget, readState, writeState } from '../../site/state';
 
 describe('输入解析', () => {
@@ -16,14 +18,14 @@ describe('输入解析', () => {
 
 describe('URL 状态', () => {
   it('写出再读回保持不变', () => {
-    for (const search of ['?q=vitejs/vite&theme=pixel&mode=2d', '?q=vitejs&theme=relic&sort=name&limit=5&snapshot=1', '?q=a/b&layout=wide', '']) {
+    for (const search of ['?q=vitejs/vite&theme=pixel&mode=2d', '?q=vitejs&theme=relic&sort=name&limit=5&snapshot=1', '?q=a/b&layout=wide', '?q=a/b&lang=zh', '']) {
       expect(writeState(readState(search))).toBe(search);
     }
   });
 
   it('不认识的值退回默认', () => {
-    expect(readState('?q=%22%3E&theme=x&mode=y&limit=-3&sort=z')).toEqual({
-      kind: 'card', target: '', theme: 'holo', wide: false, mode: 'auto', sort: 'stars', limit: 12, snapshot: false,
+    expect(readState('?q=%22%3E&theme=x&mode=y&limit=-3&sort=z&lang=fr')).toEqual({
+      lang: 'en', kind: 'card', target: '', theme: 'holo', wide: false, mode: 'auto', sort: 'stars', limit: 12, snapshot: false,
     });
   });
 });
@@ -42,5 +44,12 @@ describe('嵌入代码', () => {
     expect(embedCode(readState('?q=a/b&layout=wide'), 'u')).toContain('<repo-card repo="a/b" theme="holo" layout="wide"></repo-card>');
     expect(embedCode(readState('?q=a&layout=wide'), 'u')).not.toContain('layout');
     expect(writeState(readState('?q=a&layout=wide'))).toBe('?q=a');
+  });
+});
+
+describe('中文文案', () => {
+  it('和页面上的标记一一对应', () => {
+    const keys = [...html.matchAll(/data-i18n(?:-label)?="(\w+)"/g)].map((m) => m[1]!);
+    expect(keys.sort()).toEqual(Object.keys(zh).sort());
   });
 });

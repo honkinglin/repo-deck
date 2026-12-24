@@ -12,6 +12,7 @@
   --gutter: clamp(20px, 5vw, 72px);
   font: 17px/1.65 var(--cn);
 }
+:root:lang(en) { --cn: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.55; }
 /* 换卡面时，整个台面跟着换色。 */
 [data-theme='relic'] { --stage: #e3a04f; }
 [data-theme='pixel'] { --stage: #82cbe8; }
@@ -28,13 +29,19 @@ button, input, select { font: inherit; color: inherit; }
 #stage { background: var(--stage); transition: background-color .5s; overflow: clip; }
 .bar { display: flex; justify-content: space-between; align-items: center; padding: 22px var(--gutter); }
 .wordmark { font: 850 22px/1 var(--latin), var(--cn); font-stretch: 135%; letter-spacing: -.01em; }
+.bar nav { display: flex; gap: 24px; }
 .bar a { color: inherit; font-size: 15px; text-underline-offset: 4px; }
 .hero {
   display: grid; grid-template-columns: minmax(340px, 5fr) 7fr; align-items: center; gap: 24px;
   padding: 24px var(--gutter) 88px; min-height: min(780px, calc(100svh - 66px));
 }
+h1 { white-space: pre-line; }
 h1 { font-size: clamp(44px, 5.6vw, 84px); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; }
+/* 英文标题用和字标同一款字体。 */
+h1:lang(en) { font-family: var(--latin), var(--cn); font-size: clamp(34px, 4.3vw, 62px); line-height: 1.06; font-weight: 800; }
 .lead { margin-top: 20px; max-width: 26em; font-size: 18px; }
+/* 中文在“挑一种卡面，”后面换行，不把词拆开。 */
+.lead:lang(zh) { max-width: 16em; }
 
 form { margin-top: 32px; max-width: 440px; }
 form label, legend { display: block; padding: 0; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
@@ -129,7 +136,8 @@ dd { margin-top: 8px; color: var(--soft); text-wrap: pretty; }
   .slot[data-pos='left'] { transform: translateX(-26%) rotate(-9deg) scale(.88); }
   .slot[data-pos='right'] { transform: translateX(26%) rotate(9deg) scale(.88); }
   .band { padding-block: 60px; }
-  .lead br { display: none; }
+  .bar nav { gap: 16px; }
+  .wordmark { font-size: 20px; }
   .rarity ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .facts dl { grid-template-columns: minmax(0, 1fr); }
   .code { padding: 20px; }

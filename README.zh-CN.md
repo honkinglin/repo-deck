@@ -6,7 +6,7 @@
 
 ![同一个仓库的 holo、relic、pixel 三种卡面](docs/images/themes.png)
 
-**[做一张卡](https://honkinglin.github.io/repo-deck/)**：填仓库名，挑卡面，复制代码。
+**[做一张卡](https://honkinglin.github.io/repo-deck/?lang=zh)**：填仓库名，挑卡面，复制代码。
 
 ## 快速开始
 
@@ -27,7 +27,7 @@
 ```
 
 > [!NOTE]
-> GitHub 会去掉 README 里的脚本，所以动态卡片在那里用不了。可以在[生成器](https://honkinglin.github.io/repo-deck/)里导出 PNG，当图片放进去。
+> GitHub 会去掉 README 里的脚本，所以动态卡片在那里用不了。可以在[生成器](https://honkinglin.github.io/repo-deck/?lang=zh)里导出 PNG，当图片放进去。
 
 ## 选项
 
@@ -66,7 +66,7 @@
 
 如果页面上卡片很多，或者访问量大，可以改用快照文件，这样完全不请求 API：
 
-1. 在[生成器](https://honkinglin.github.io/repo-deck/)里勾选“使用快照文件”，再点“下载快照”。
+1. 在[生成器](https://honkinglin.github.io/repo-deck/?lang=zh)里勾选“使用快照文件”，再点“下载快照”。
 2. 把 `card.json` 放到网页的同一目录。
 3. 让卡片读取它：
 

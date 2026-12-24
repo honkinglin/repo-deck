@@ -2,6 +2,7 @@ import type { RepoCardElement, RepoDeckElement } from '../src';
 import '../src';
 import { parseLimit, parseSort } from '../src/data/select';
 import { themes } from '../src/themes';
+import { messages, translate } from './i18n';
 import { attributes, embedCode, parseTarget, readState, snapshotFile, writeState, type Mode } from './state';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -56,6 +57,7 @@ const slots = themeIds.map((id) => {
 let current: RepoCardElement | RepoDeckElement | null = null;
 const watcher = new MutationObserver(updateButtons);
 
+const say = () => messages[state.lang];
 const shown = () => (state.target ? state : { ...state, target: EXAMPLE });
 
 function setAttributes(element: HTMLElement, wanted: Map<string, string>): void {
@@ -112,6 +114,12 @@ function renderWall(rebuild: boolean): void {
 function render(rebuild: boolean): void {
   history.replaceState(null, '', `${location.pathname}${writeState(state)}`);
   const isDeck = state.kind === 'deck';
+  translate(state.lang);
+  const language = $<HTMLAnchorElement>('language');
+  const other = state.lang === 'en' ? 'zh' : 'en';
+  language.textContent = other === 'zh' ? '中文' : 'English';
+  language.lang = other === 'zh' ? 'zh-CN' : 'en';
+  language.href = writeState({ ...state, lang: other }) || location.pathname;
   document.documentElement.dataset.theme = state.theme;
   $('stage').classList.toggle('is-deck', isDeck);
 
@@ -144,7 +152,7 @@ function render(rebuild: boolean): void {
   $('code').textContent = embedCode(shown(), scriptUrl);
   const hint = $('snapshot-hint');
   hint.hidden = !state.snapshot;
-  hint.textContent = `点“下载快照”，把 ${snapshotFile(state)} 放到网页同一目录。数据不会自动更新，需要时重新下载。`;
+  hint.textContent = say().snapshotHint(snapshotFile(state));
   status.textContent = '';
   updateButtons();
 }
@@ -200,6 +208,13 @@ document.addEventListener('change', (event) => {
   });
 });
 
+// 链接本身带着完整网址，可以在新标签页打开；普通点击就地切换，不重新加载卡片。
+$('language').addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  update({ lang: state.lang === 'en' ? 'zh' : 'en' });
+});
+
 $('again').addEventListener('click', () => {
   target.focus({ preventScroll: true });
   target.select();
@@ -210,10 +225,10 @@ $('again').addEventListener('click', () => {
 $('copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText($('code').textContent!);
-    status.textContent = '已复制代码。';
+    status.textContent = say().copied;
   } catch {
     getSelection()?.selectAllChildren($('code'));
-    status.textContent = '浏览器不允许自动复制，已选中代码，请手动复制。';
+    status.textContent = say().copyBlocked;
   }
 });
 
@@ -223,9 +238,9 @@ pngButton.addEventListener('click', async () => {
     // 窄屏上横版会显示成竖版，文件名以实际导出的为准。
     const suffix = current.dataset.shape === 'wide' ? '-wide' : '';
     download(await current.exportPNG(3), `${shown().target.replace('/', '-')}-${state.theme}${suffix}.png`);
-    status.textContent = '已导出 PNG（平面版卡面）。';
+    status.textContent = say().exported;
   } catch {
-    status.textContent = '导出失败，请刷新后重试。';
+    status.textContent = say().exportFailed;
   }
 });
 
@@ -233,7 +248,7 @@ jsonButton.addEventListener('click', () => {
   const data = snapshotData();
   if (!data) return;
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), snapshotFile(state));
-  status.textContent = `已下载 ${snapshotFile(state)}。`;
+  status.textContent = say().downloaded(snapshotFile(state));
 });
 
 render(true);

@@ -23,27 +23,27 @@ async function stub(page: Page): Promise<string[]> {
 test('输入仓库、换主题、刷新后保留，且不重复请求', async ({ page }) => {
   const calls = await stub(page);
   await page.goto(SITE);
-  await page.getByLabel('仓库或用户名').fill('https://github.com/demo-user/normal');
-  await page.getByRole('button', { name: '生成' }).click();
+  await page.getByLabel('Repository or username').fill('https://github.com/demo-user/normal');
+  await page.getByRole('button', { name: 'Create' }).click();
   await expect(page.locator(FRONT)).toHaveAttribute('data-state', 'ready');
 
   await page.getByRole('radio', { name: 'pixel' }).check();
-  await page.getByRole('radio', { name: '平面' }).check();
+  await page.getByRole('radio', { name: 'Flat' }).check();
   expect(page.url()).toBe(`${SITE}?q=demo-user/normal&theme=pixel&mode=2d`);
 
   await page.reload();
   await expect(page.locator(FRONT)).toHaveAttribute('data-state', 'ready');
   await expect(page.locator(FRONT)).toHaveAttribute('theme', 'pixel');
   await expect(page.getByRole('radio', { name: 'pixel' })).toBeChecked();
-  await expect(page.getByLabel('仓库或用户名')).toHaveValue('demo-user/normal');
+  await expect(page.getByLabel('Repository or username')).toHaveValue('demo-user/normal');
   expect(calls).toEqual(['/repos/demo-user/normal']);
 });
 
 test('复制的代码在别的页面能直接用', async ({ page }) => {
   await stub(page);
   await page.goto(`${SITE}?q=demo-user/normal&theme=relic&mode=2d`);
-  await page.getByRole('button', { name: '复制代码' }).click();
-  await expect(page.getByRole('status')).toHaveText('已复制代码。');
+  await page.getByRole('button', { name: 'Copy code' }).click();
+  await expect(page.getByRole('status')).toHaveText('Code copied.');
   const code = await page.evaluate(() => navigator.clipboard.readText());
   // 不管从哪个网址复制，都指向固定的主站。这里用本地构建顶替线上文件。
   expect(code).toContain('src="https://honkinglin.github.io/repo-deck/repo-card.js"');
@@ -65,10 +65,10 @@ test('导出 PNG 和快照', async ({ page }) => {
   await stub(page);
   await page.goto(`${SITE}?q=demo-user/normal`);
   const png = page.waitForEvent('download');
-  await page.getByRole('button', { name: '导出 PNG' }).click();
+  await page.getByRole('button', { name: 'Export PNG' }).click();
   expect((await png).suggestedFilename()).toBe('demo-user-normal-holo.png');
   const json = page.waitForEvent('download');
-  await page.getByRole('button', { name: '下载快照' }).click();
+  await page.getByRole('button', { name: 'Download snapshot' }).click();
   expect((await json).suggestedFilename()).toBe('card.json');
 });
 
@@ -76,22 +76,22 @@ test('展示墙：选项生效，没有 PNG 导出', async ({ page }) => {
   const calls = await stub(page);
   await page.goto(`${SITE}?q=deck-many&limit=3&mode=2d`);
   await expect(page.locator('repo-deck repo-card')).toHaveCount(3);
-  await page.getByLabel('排序').selectOption('name');
+  await page.getByLabel('Sort by').selectOption('name');
   await expect(page.locator('repo-deck repo-card a').first()).toHaveAttribute('href', /repo-000$/);
-  await expect(page.getByRole('button', { name: '导出 PNG' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Export PNG' })).toBeHidden();
   expect(calls).toHaveLength(1);
 });
 
 test('输入错误有提示；仓库不存在时不能下载快照', async ({ page }) => {
   await stub(page);
   await page.goto(SITE);
-  await page.getByLabel('仓库或用户名').fill('a b c');
+  await page.getByLabel('Repository or username').fill('a b c');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('alert')).toContainText('看不懂');
-  await page.getByLabel('仓库或用户名').fill('demo-user/not-found');
+  await expect(page.getByRole('alert')).toContainText('Enter owner/repo');
+  await page.getByLabel('Repository or username').fill('demo-user/not-found');
   await page.keyboard.press('Enter');
   await expect(page.locator(FRONT)).toHaveAttribute('data-state', 'ready');
-  await expect(page.getByRole('button', { name: '下载快照' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Download snapshot' })).toBeDisabled();
 });
 
 test('窄屏不横向溢出', async ({ page }) => {
@@ -121,16 +121,16 @@ test('横竖切换：预览、代码、网址和导出同步，展示墙没有�
   await page.goto(`${SITE}?q=demo-user/normal&mode=2d`);
   const front = page.locator(FRONT);
   await expect(front).toHaveAttribute('data-state', 'ready');
-  await page.getByRole('radio', { name: '横版' }).check();
+  await page.getByRole('radio', { name: 'Wide' }).check();
   await expect(front).toHaveAttribute('data-shape', 'wide');
   await expect(page.locator('#code')).toContainText('layout="wide"');
   expect(page.url()).toContain('layout=wide');
   const png = page.waitForEvent('download');
-  await page.getByRole('button', { name: '导出 PNG' }).click();
+  await page.getByRole('button', { name: 'Export PNG' }).click();
   expect((await png).suggestedFilename()).toBe('demo-user-normal-holo-wide.png');
 
   await page.reload();
-  await expect(page.getByRole('radio', { name: '横版' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Wide' })).toBeChecked();
   await expect(front).toHaveAttribute('data-shape', 'wide');
   for (const width of [320, 600, 768, 961]) {
     await page.setViewportSize({ width, height: 900 });
@@ -138,12 +138,43 @@ test('横竖切换：预览、代码、网址和导出同步，展示墙没有�
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 
-  await page.getByRole('radio', { name: '竖版' }).check();
+  await page.getByRole('radio', { name: 'Tall' }).check();
   await expect(front).not.toHaveAttribute('data-shape');
   await expect(page.locator('#code')).not.toContainText('layout');
   expect(calls).toEqual(['/repos/demo-user/normal']);
 
-  await page.getByLabel('仓库或用户名').fill('deck-many');
-  await page.getByRole('button', { name: '生成' }).click();
-  await expect(page.getByRole('radio', { name: '横版' })).toBeHidden();
+  await page.getByLabel('Repository or username').fill('deck-many');
+  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByRole('radio', { name: 'Wide' })).toBeHidden();
+});
+
+test('默认英文；切到中文后网址、文案同步，不重新加载卡片', async ({ page }) => {
+  const calls = await stub(page);
+  await page.goto(`${SITE}?q=demo-user/normal&mode=2d`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator(FRONT)).toHaveAttribute('data-state', 'ready');
+  // 英文页面上只有切换链接是中文。
+  expect((await page.locator('body').innerText()).match(/[\u4e00-\u9fff]+/g)).toEqual(['中文']);
+
+  await page.getByRole('link', { name: '中文' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await expect(page).toHaveTitle(/收藏卡/);
+  await expect(page.getByRole('button', { name: '生成' })).toBeVisible();
+  await expect(page.getByRole('region', { name: '卡片预览' })).toBeVisible();
+  expect(page.url()).toContain('lang=zh');
+  await page.getByLabel('使用快照文件').check();
+  await expect(page.locator('#snapshot-hint')).toContainText('下载快照');
+
+  await page.reload();
+  await expect(page.getByLabel('仓库或用户名')).toHaveValue('demo-user/normal');
+  for (const width of [320, 1000]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page.getByRole('button', { name: 'Create' })).toBeVisible();
+  await expect(page.locator('#snapshot-hint')).toContainText('Download snapshot');
+  expect(page.url()).not.toContain('lang');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(calls).toEqual(['/repos/demo-user/normal']);
 });

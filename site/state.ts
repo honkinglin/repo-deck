@@ -1,11 +1,14 @@
 import { parseRepoId, parseUser } from '../src/data/repo-id';
 import { DEFAULT_LIMIT, parseLimit, parseSort, type DeckSort } from '../src/data/select';
 import { defaultTheme, themes } from '../src/themes';
+import type { Lang } from './i18n';
 
 export type Mode = 'auto' | '2d' | '3d';
 
 /** 页面上的全部选择，和 URL 查询参数一一对应。 */
 export interface State {
+  /** 页面语言，默认英文 */
+  lang: Lang;
   kind: 'card' | 'deck';
   /** 单卡为 "owner/repo"，展示墙为用户名；空字符串表示还没输入。 */
   target: string;
@@ -39,6 +42,7 @@ export function readState(search: string): State {
   const theme = params.get('theme') ?? '';
   const mode = params.get('mode');
   return {
+    lang: params.get('lang') === 'zh' ? 'zh' : 'en',
     kind: parsed?.kind ?? 'card',
     target: parsed?.target ?? '',
     theme: themes.has(theme) ? theme : defaultTheme.id,
@@ -62,6 +66,7 @@ export function writeState(state: State): string {
     if (state.limit !== DEFAULT_LIMIT) params.set('limit', String(state.limit));
   }
   if (state.snapshot) params.set('snapshot', '1');
+  if (state.lang !== 'en') params.set('lang', state.lang);
   // "/" 在查询参数里合法，保留原样更好读。
   const text = params.toString().replaceAll('%2F', '/');
   return text ? `?${text}` : '';
