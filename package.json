@@ -1,6 +1,6 @@
 {
   "name": "repo-deck",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn GitHub repositories into game-styled collectible cards. Web components with a flat Canvas version and WebGPU 3D.",
   "keywords": [
     "github",
