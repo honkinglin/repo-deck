@@ -74,6 +74,18 @@
   --cut: inset(0);
   --nick: inset(0);
 }
+[data-theme='toon'] {
+  --mat: #1d5a6c;
+  --mat-deep: #154452;
+  --panel: #211e1c;
+  --well: #110f0e;
+  --edge: #fbefc9;
+  --accent: #f0b429;
+  --print: rgb(255 255 255 / .09);
+  --pattern: repeating-conic-gradient(var(--print) 0 10deg, transparent 10deg 20deg);
+  --cut: inset(0 round 14px);
+  --nick: inset(0 round 9px);
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -131,13 +143,13 @@ input::placeholder { color: rgb(245 244 255 / .6); }
 #hint { margin-top: 6px; }
 #error { margin-top: 6px; font-size: 13px; color: #ffb9ac; }
 
-/* 选主题：一排小卡背，放不下就换行，选中的抽高一截 */
-#themes { display: flex; flex-wrap: wrap; gap: 14px 10px; padding-top: 6px; }
-#themes label { position: relative; display: grid; justify-items: center; gap: 6px; cursor: pointer; }
+/* 选主题：每行五个，只露出卡背中间的图案 */
+#themes { display: grid; grid-template-columns: repeat(5, 52px); justify-content: space-between; gap: 10px 0; padding-top: 2px; }
+#themes label { position: relative; display: grid; justify-items: center; gap: 3px; cursor: pointer; }
 #themes input, .segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-#themes canvas { width: 52px; height: auto; border-radius: 4px; opacity: .8; transition: transform .18s, opacity .18s; }
+#themes canvas { width: 52px; height: 46px; object-fit: cover; border-radius: 4px; opacity: .8; transition: opacity .18s; }
 #themes label:hover canvas { opacity: 1; }
-#themes :checked + canvas { opacity: 1; transform: translateY(-6px); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
+#themes :checked + canvas { opacity: 1; box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
 #themes :focus-visible + canvas { outline: 2px solid var(--ink); outline-offset: 5px; }
 #themes span { font-size: 14px; }
 
@@ -192,7 +204,7 @@ form > .note { margin-top: -10px; }
   display: grid; grid-template-columns: 330px minmax(0, 1fr) auto; gap: 24px; align-items: center;
   margin: 0 var(--gutter); padding: 14px 18px;
 }
-@media (min-width: 900px) and (min-height: 860px) {
+@media (min-width: 900px) and (min-height: 900px) {
   .is-deck .dock { position: sticky; bottom: 12px; z-index: 5; }
   .is-deck .controls { position: sticky; top: 12px; }
 }
