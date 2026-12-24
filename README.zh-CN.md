@@ -6,7 +6,7 @@
 
 把任意公开的 GitHub 仓库变成收藏卡，放进你的网站。浏览器支持 WebGPU 时，卡片能以 3D 倾斜、反光和翻面；不支持时，自动显示 Canvas 平面版。
 
-![同一个仓库的 holo、relic、pixel 三种卡面](docs/images/themes.png)
+![同一个仓库的 holo 和 relic 卡面](docs/images/wide.png)
 
 **[做一张卡](https://honkinglin.github.io/repo-deck/?lang=zh)**：填仓库名，挑卡面，复制代码。
 
@@ -39,13 +39,13 @@
 | --- | --- | --- |
 | `repo` | `owner/name` | |
 | `theme` | `holo`、`relic`、`pixel` | `holo` |
-| `layout` | `wide`，480×270 的横版 | 320×448 的竖版 |
+| `layout` | `wide`（横版，480×270）、`tall`（竖版，320×448） | `wide` |
 | `mode` | `2d`，关闭 3D | 能用 3D 就用 3D |
 | `data-src` | 快照文件的网址，见[请求额度](#请求额度) | |
 
-横版卡片的可用宽度不到 400 像素时会换成竖版，手机上也能看清文字。
+横版卡片的可用宽度不到 400 像素时会换成竖版，手机上也能看清文字。`<repo-deck>` 里的卡片始终是竖版。
 
-![横版卡片](docs/images/wide.png)
+![竖版的 holo、relic、pixel 卡面](docs/images/themes.png)
 
 ### `<repo-deck>`
 

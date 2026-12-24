@@ -13,7 +13,7 @@ export interface State {
   /** 单卡为 "owner/repo"，展示墙为用户名；空字符串表示还没输入。 */
   target: string;
   theme: string;
-  /** 横版，只对单卡有效 */
+  /** 横版，只对单卡有效。默认横版，和组件一致，所以只有竖版才写出来。 */
   wide: boolean;
   mode: Mode;
   sort: DeckSort;
@@ -46,7 +46,7 @@ export function readState(search: string): State {
     kind: parsed?.kind ?? 'card',
     target: parsed?.target ?? '',
     theme: themes.has(theme) ? theme : defaultTheme.id,
-    wide: params.get('layout') === 'wide',
+    wide: params.get('layout') !== 'tall',
     mode: mode === '2d' || mode === '3d' ? mode : 'auto',
     sort: parseSort(params.get('sort')),
     limit: parseLimit(params.get('limit')),
@@ -59,7 +59,7 @@ export function writeState(state: State): string {
   const params = new URLSearchParams();
   if (state.target) params.set('q', state.target);
   if (state.theme !== defaultTheme.id) params.set('theme', state.theme);
-  if (state.kind === 'card' && state.wide) params.set('layout', 'wide');
+  if (state.kind === 'card' && !state.wide) params.set('layout', 'tall');
   if (state.mode !== 'auto') params.set('mode', state.mode);
   if (state.kind === 'deck') {
     if (state.sort !== 'stars') params.set('sort', state.sort);
@@ -76,7 +76,7 @@ export function writeState(state: State): string {
 export function attributes(state: State): [string, string][] {
   const list: [string, string][] = [[state.kind === 'card' ? 'repo' : 'user', state.target]];
   list.push(['theme', state.theme]);
-  if (state.kind === 'card' && state.wide) list.push(['layout', 'wide']);
+  if (state.kind === 'card' && !state.wide) list.push(['layout', 'tall']);
   if (state.mode !== 'auto') list.push(['mode', state.mode]);
   if (state.kind === 'deck') {
     if (state.sort !== 'stars') list.push(['sort', state.sort]);

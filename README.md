@@ -6,7 +6,7 @@ English | [简体中文](README.zh-CN.md)
 
 Turn any public GitHub repository into a collectible card for your website. Cards tilt, shine and flip in 3D with WebGPU, and fall back to a flat Canvas version where WebGPU is not available.
 
-![The same repository as holo, relic and pixel cards](docs/images/themes.png)
+![The same repository as holo and relic cards](docs/images/wide.png)
 
 **[Make a card](https://honkinglin.github.io/repo-deck/)**: enter a repository, pick a theme, and copy the code.
 
@@ -39,13 +39,13 @@ To show a wall of someone's repositories, use `<repo-deck>`:
 | --- | --- | --- |
 | `repo` | `owner/name` | |
 | `theme` | `holo`, `relic`, `pixel` | `holo` |
-| `layout` | `wide` for a 480×270 card | a 320×448 card |
+| `layout` | `wide` (480×270), `tall` (320×448) | `wide` |
 | `mode` | `2d` to turn off 3D | 3D when available |
 | `data-src` | URL of a snapshot file, see [Rate limits](#rate-limits) | |
 
-A `wide` card switches to the tall one when it has less than 400px of space, so the text stays readable on phones.
+A wide card switches to the tall one when it has less than 400px of space, so the text stays readable on phones. Cards in a `<repo-deck>` are always tall.
 
-![Wide cards](docs/images/wide.png)
+![Tall holo, relic and pixel cards](docs/images/themes.png)
 
 ### `<repo-deck>`
 

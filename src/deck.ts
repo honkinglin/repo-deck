@@ -48,6 +48,8 @@ export class RepoDeckElement extends BaseElement {
   }
 
   #passLook(card: RepoCardElement): void {
+    // 展示墙是多列网格，固定用竖版。
+    card.setAttribute('layout', 'tall');
     for (const name of ['theme', 'mode']) {
       const value = this.getAttribute(name);
       if (value === null) card.removeAttribute(name);

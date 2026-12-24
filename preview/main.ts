@@ -6,7 +6,8 @@ const list = document.querySelector('#cards')!;
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode');
 const theme = params.get('theme');
-const layout = params.get('layout');
+// 对照页默认看竖版，横版加 ?layout=wide。
+const layout = params.get('layout') ?? 'tall';
 if (layout === 'wide') document.body.classList.add('wide');
 
 for (const fixture of fixtures) {

@@ -109,7 +109,8 @@ test('首页示例不消耗 API 额度；点后面的牌会换到最前', async 
   await expect(page.locator(FRONT)).toHaveAttribute('theme', 'holo');
   await page.waitForTimeout(700);
   const back = (await page.locator('[data-card="relic"]').boundingBox())!;
-  await page.mouse.click(back.x + back.width - 40, back.y + back.height / 2);
+  // 横版叠放时，后面那张只露出下半截。
+  await page.mouse.click(back.x + back.width / 2, back.y + back.height - 40);
   await expect(page.locator(FRONT)).toHaveAttribute('theme', 'relic');
   await expect(page.getByRole('radio', { name: 'relic' })).toBeChecked();
   expect(page.url()).toBe(`${SITE}?theme=relic`);
@@ -121,17 +122,15 @@ test('横竖切换：预览、代码、网址和导出同步，展示墙没有�
   await page.goto(`${SITE}?q=demo-user/normal&mode=2d`);
   const front = page.locator(FRONT);
   await expect(front).toHaveAttribute('data-state', 'ready');
-  await page.getByRole('radio', { name: 'Wide' }).check();
-  await expect(front).toHaveAttribute('data-shape', 'wide');
-  await expect(page.locator('#code')).toContainText('layout="wide"');
-  expect(page.url()).toContain('layout=wide');
-  const png = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export PNG' }).click();
-  expect((await png).suggestedFilename()).toBe('demo-user-normal-holo-wide.png');
-
-  await page.reload();
+  // 默认横版，不用选，代码和网址里也不写。
   await expect(page.getByRole('radio', { name: 'Wide' })).toBeChecked();
   await expect(front).toHaveAttribute('data-shape', 'wide');
+  await expect(page.locator('#code')).not.toContainText('layout');
+  expect(page.url()).not.toContain('layout');
+  const png = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export PNG' }).click();
+  expect((await png).suggestedFilename()).toBe('demo-user-normal-holo.png');
+
   for (const width of [320, 600, 768, 961]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(front).toHaveAttribute('data-shape', width < 600 ? 'compact' : 'wide');
@@ -140,7 +139,15 @@ test('横竖切换：预览、代码、网址和导出同步，展示墙没有�
 
   await page.getByRole('radio', { name: 'Tall' }).check();
   await expect(front).not.toHaveAttribute('data-shape');
-  await expect(page.locator('#code')).not.toContainText('layout');
+  await expect(page.locator('#code')).toContainText('layout="tall"');
+  const tallPng = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export PNG' }).click();
+  expect((await tallPng).suggestedFilename()).toBe('demo-user-normal-holo-tall.png');
+  expect(page.url()).toContain('layout=tall');
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Tall' })).toBeChecked();
+  await expect(front).toHaveAttribute('data-state', 'ready');
+  await expect(front).not.toHaveAttribute('data-shape');
   expect(calls).toEqual(['/repos/demo-user/normal']);
 
   await page.getByLabel('Repository or username').fill('deck-many');

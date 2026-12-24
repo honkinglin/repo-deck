@@ -91,7 +91,7 @@ export class RepoCardElement extends BaseElement {
   #room = new ResizeObserver(([entry]) => {
     const width = entry!.contentRect.width;
     // 宽度为 0 说明还没显示出来。
-    if (!width || this.getAttribute('layout') !== 'wide' || width < WIDE_MIN === this.#narrow) return;
+    if (!width || this.#tall || width < WIDE_MIN === this.#narrow) return;
     this.#narrow = !this.#narrow;
     this.#draw();
   });
@@ -192,9 +192,14 @@ export class RepoCardElement extends BaseElement {
     );
   }
 
+  /** 默认横版，写了 layout="tall" 才固定用竖版。 */
+  get #tall(): boolean {
+    return this.getAttribute('layout') === 'tall';
+  }
+
   get #theme(): Theme {
     const theme = themes.get(this.getAttribute('theme') ?? '') ?? defaultTheme;
-    return (this.getAttribute('layout') === 'wide' && !this.#narrow && theme.wide) || theme;
+    return (!this.#tall && !this.#narrow && theme.wide) || theme;
   }
 
   #onResolution = (): void => {
@@ -274,7 +279,7 @@ export class RepoCardElement extends BaseElement {
   #applyShape(): void {
     const { size, radius } = this.#theme;
     if (size.width > size.height) this.dataset.shape = 'wide';
-    else if (this.#narrow && this.getAttribute('layout') === 'wide') this.dataset.shape = 'compact';
+    else if (this.#narrow && !this.#tall) this.dataset.shape = 'compact';
     else delete this.dataset.shape;
     this.#link.style.setProperty('--ratio', `${size.width} / ${size.height}`);
     this.#link.style.setProperty('--radius', `${(radius / size.width) * 100}% / ${(radius / size.height) * 100}%`);

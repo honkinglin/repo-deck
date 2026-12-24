@@ -57,7 +57,10 @@ test('横版：放不下时换回竖版，变宽后恢复', async ({ page }) => 
   await expect(card).toHaveAttribute('data-shape', 'wide');
   await expect(canvas).toHaveJSProperty('height', 270);
 
+  // 不写 layout 就是横版。
   await card.evaluate((el) => el.removeAttribute('layout'));
+  await expect(card).toHaveAttribute('data-shape', 'wide');
+  await card.evaluate((el) => el.setAttribute('layout', 'tall'));
   await expect(card).not.toHaveAttribute('data-shape');
   await expect(canvas).toHaveJSProperty('height', 448);
   expect(errors).toEqual([]);

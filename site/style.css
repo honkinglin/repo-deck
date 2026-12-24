@@ -181,7 +181,7 @@ pre:focus-visible { outline-offset: -3px; }
 /* 左栏和牌桌的操作面板对齐 */
 .band { display: grid; grid-template-columns: 348px minmax(0, 1fr); gap: 16px 24px; padding: 40px var(--gutter); }
 .band h2 + p { margin-top: 6px; color: var(--soft); max-width: 34em; }
-.rarity ol { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 200px)); gap: 20px; }
+.rarity ol { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 480px)); gap: 24px 20px; }
 .rarity repo-card { width: 100%; }
 .rarity li p { margin-top: 8px; font-size: 13px; color: var(--soft); }
 .rarity b { display: block; font-size: 14px; color: var(--ink); }
@@ -191,6 +191,8 @@ pre:focus-visible { outline-offset: -3px; }
 dt { font-weight: 650; }
 dd { margin-top: 4px; color: var(--soft); text-wrap: pretty; }
 
+/* 标题挪到上面，横版示例才放得下两列 */
+@media (max-width: 1319px) { .rarity { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1100px) {
   .dock { grid-template-columns: minmax(0, 1fr) auto; }
   .take { display: none; }
@@ -202,12 +204,12 @@ dd { margin-top: 4px; color: var(--soft); text-wrap: pretty; }
   .dock { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .take { display: block; }
   .band { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .rarity ol { grid-template-columns: repeat(2, minmax(0, 320px)); }
   .facts dl { grid-template-columns: minmax(0, 1fr); grid-row: auto; }
 }
 @media (max-width: 599px) {
   .slot[data-pos='left'] { transform: translateX(-30%) rotate(-9deg) scale(.88); }
   .slot[data-pos='right'] { transform: translateX(30%) rotate(9deg) scale(.88); }
-  .rarity ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* 触屏：点按区域大一些；iOS 上输入框不到 16px 会自动放大页面。 */
 @media (pointer: coarse) {

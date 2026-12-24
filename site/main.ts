@@ -140,7 +140,7 @@ function render(rebuild: boolean): void {
   snapshotBox.checked = state.snapshot;
   $('deck-options').hidden = !isDeck;
   $('layout-options').hidden = isDeck;
-  $('layout-hint').hidden = !state.wide;
+  $('layout-hint').hidden = isDeck || !state.wide;
   $('mode-hint').hidden = state.mode !== '3d' || 'gpu' in navigator;
   pngButton.hidden = isDeck;
   fan.hidden = isDeck;
@@ -243,7 +243,7 @@ pngButton.addEventListener('click', async () => {
   if (!current || !('exportPNG' in current)) return;
   try {
     // 窄屏上横版会显示成竖版，文件名以实际导出的为准。
-    const suffix = current.dataset.shape === 'wide' ? '-wide' : '';
+    const suffix = current.dataset.shape === 'wide' ? '' : '-tall';
     download(await current.exportPNG(3), `${shown().target.replace('/', '-')}-${state.theme}${suffix}.png`);
     status.textContent = say().exported;
   } catch {
