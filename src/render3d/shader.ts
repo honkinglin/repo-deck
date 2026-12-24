@@ -45,16 +45,26 @@ fn fs(in: V) -> @location(0) vec4f {
   let frontTexel = textureSample(face, samp, uv);
   let rearTexel = textureSample(back, samp, uv);
   let m = textureSample(mask, samp, uv).rgb;
-  // 侧边取卡面边框的颜色。
-  let rim = textureSample(face, samp, clamp(in.uv, vec2f(0.012), vec2f(0.988))).rgb;
+  // 侧边取卡面边框的颜色：从边缘垂直往里挪一点，圆角处也一样。最细的边框约 4 像素，不能挪过头。
+  let size = vec2f(u.card.x, 1.0);
+  let q = (in.uv - 0.5) * size;
+  let corner = max(abs(q) - (size * 0.5 - u.card.y), vec2f(0.0));
+  let inward = sign(q) * corner / max(length(corner), 0.0001);
+  let rim = textureSample(face, samp, in.uv - inward * 0.007 / size);
 
   let n = normalize(in.normal);
   let v = normalize(vec3f(0.0, 0.0, u.view.z) - in.world);
   let l = normalize(vec3f(-0.35, 0.45, 0.82));
   let tilt = u.view.w;
 
+  let edge = 0.06 + 0.12 * tilt;
+
   if (in.side > 1.5) {
-    return vec4f(rim * (0.55 + 0.45 * max(dot(n, l), 0.0)), 1.0);
+    // 倾斜时侧边只露出不到一个像素，明暗和边框不同就会显成一条虚线，所以跟着边框一起受光；
+    // 翻面时侧边变宽，再过渡到自己的明暗。
+    let shaded = rim.rgb * (0.55 + 0.45 * max(dot(n, l), 0.0));
+    let glow = min(rim.rgb + edge, vec3f(1.0));
+    return vec4f(mix(glow, shaded, smoothstep(0.3, 0.8, dot(n, v))) * rim.a, rim.a);
   }
 
   let isBack = in.side > 0.5;
@@ -72,13 +82,15 @@ fn fs(in: V) -> @location(0) vec4f {
   let rough = clamp(u.material.y * props.b * 1.4, 0.0, 1.0);
   let half = normalize(l + v);
   let gloss = pow(max(dot(n, half), 0.0), mix(90.0, 14.0, rough)) * (1.0 - rough) * 0.55;
-  color += vec3f(gloss) * (0.25 + 0.75 * tilt);
 
-  // 边缘高光：到圆角矩形边缘的距离。
-  let size = vec2f(u.card.x, 1.0);
+  // 到圆角矩形边缘的距离，正值在卡内。
   let p = abs((lit - 0.5) * size) - (size * 0.5 - u.card.y);
   let inside = -(length(max(p, vec2f(0.0))) + min(max(p.x, p.y), 0.0) - u.card.y);
-  color += vec3f(1.0 - smoothstep(0.0, 0.018, inside)) * (0.08 + 0.4 * tilt);
+  // 边框的反光带着自己的颜色，像金属；用白光会把区分稀有度的边框冲白。
+  let border = 1.0 - smoothstep(0.018, 0.03, inside);
+  color += mix(vec3f(1.0), color * 0.4, border) * gloss * (0.25 + 0.75 * tilt);
+  // 边缘再亮一道。
+  color += vec3f(1.0 - smoothstep(0.0, 0.018, inside)) * edge;
 
   // 碎金：每个小格当成朝向不同的金箔，转动时轮流闪。只在正面。
   let cell = floor(in.uv * size * 70.0);
