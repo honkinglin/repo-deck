@@ -15,6 +15,25 @@ for (const fixture of fixtures) {
   });
 }
 
+for (const theme of ['relic', 'pixel']) {
+  test(`主题截图：${theme}`, async ({ page }) => {
+    await page.goto(`/?mode=2d&theme=${theme}`);
+    await expect(page.locator('repo-card[data-state="ready"]')).toHaveCount(fixtures.length);
+    for (const fixture of fixtures) {
+      const card = page.locator(`[data-fixture="${fixture.id}"] repo-card`);
+      await expect.soft(card).toHaveScreenshot(`${theme}-${fixture.id}.png`);
+    }
+  });
+}
+
+test('切换 theme 属性会重画', async ({ page }) => {
+  const card = page.locator('[data-fixture="normal"] repo-card');
+  await card.evaluate((el) => el.setAttribute('theme', 'pixel'));
+  await expect(card).toHaveScreenshot('pixel-normal.png');
+  await card.evaluate((el) => el.removeAttribute('theme'));
+  await expect(card).toHaveScreenshot('normal.png');
+});
+
 test('链接安全、有等价文字、尺寸一致、可导出', async ({ page }) => {
   const info = await page.locator('repo-card').evaluateAll((cards) =>
     cards.map((card) => {

@@ -3,7 +3,9 @@ import '../src';
 import { fixtures } from '../fixtures';
 
 const list = document.querySelector('#cards')!;
-const mode = new URLSearchParams(location.search).get('mode');
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode');
+const theme = params.get('theme');
 
 for (const fixture of fixtures) {
   const item = document.createElement('li');
@@ -15,6 +17,7 @@ for (const fixture of fixtures) {
   const card = document.createElement('repo-card');
   card.setAttribute('repo', fixture.repo);
   if (mode) card.setAttribute('mode', mode);
+  if (theme) card.setAttribute('theme', theme);
 
   item.append(title, card);
   list.append(item);

@@ -6,15 +6,14 @@ import { parseSnapshot } from './data/sanitize';
 import type { CardData } from './data/types';
 import { paint, renderCard } from './render2d';
 import type { Card3D, View } from './render3d';
-import { holo } from './themes/holo';
+import { defaultTheme, themes } from './themes';
 import { failureText, fullName } from './themes/status-text';
 import type { Theme } from './themes/types';
 
-const themes = new Map<string, Theme>([[holo.id, holo]]);
 
 const CSS = `
 :host { display: inline-block; width: 320px; max-width: 100%; vertical-align: top; }
-a { display: block; position: relative; border-radius: 5.6% / 4%; perspective: 800px; }
+a { display: block; position: relative; border-radius: var(--radius, 5.6% / 4%); perspective: 800px; }
 a:focus-visible { outline: 3px solid #4c9aff; outline-offset: 3px; }
 .card { position: relative; aspect-ratio: var(--ratio); transition: transform .2s ease-out;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
@@ -163,7 +162,7 @@ export class RepoCardElement extends HTMLElement {
   }
 
   get #theme(): Theme {
-    return themes.get(this.getAttribute('theme') ?? '') ?? holo;
+    return themes.get(this.getAttribute('theme') ?? '') ?? defaultTheme;
   }
 
   #onResolution = (): void => {
@@ -189,9 +188,9 @@ export class RepoCardElement extends HTMLElement {
   }
 
   #prepare(): void {
-    const { width, height } = this.#theme.size;
-    this.#link.style.setProperty('--ratio', `${width} / ${height}`);
+    this.#applyShape();
     if (this.#data) return;
+    const { width, height } = this.#theme.size;
     this.dataset.state = 'loading';
     this.#canvas.width = width;
     this.#canvas.height = height;
@@ -238,7 +237,14 @@ export class RepoCardElement extends HTMLElement {
     this.#draw();
   }
 
+  #applyShape(): void {
+    const { size, radius } = this.#theme;
+    this.#link.style.setProperty('--ratio', `${size.width} / ${size.height}`);
+    this.#link.style.setProperty('--radius', `${(radius / size.width) * 100}% / ${(radius / size.height) * 100}%`);
+  }
+
   #draw(): void {
+    this.#applyShape();
     if (!this.#data) return;
     renderCard(this.#canvas, this.#theme, this.#data, devicePixelRatio || 1);
     if (this.#view) this.#view.update(this.#card3d());

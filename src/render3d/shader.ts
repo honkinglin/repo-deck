@@ -35,8 +35,10 @@ fn vs(@location(0) pos: vec3f, @location(1) normal: vec3f, @location(2) uv: vec2
 
 @fragment
 fn fs(in: V) -> @location(0) vec4f {
-  var uv = in.uv;
-  if (u.card.z > 0.0) { uv = (floor(uv * u.card.zw) + 0.5) / u.card.zw; }
+  let uv = in.uv;
+  // 像素化只作用于高光和镭射，卡面本身保持清晰。
+  var lit = in.uv;
+  if (u.card.z > 0.0) { lit = (floor(in.uv * u.card.zw) + 0.5) / u.card.zw; }
 
   // 采样要在统一控制流里做，先全部取出来。
   let front = textureSample(face, samp, uv).rgb;
@@ -59,7 +61,7 @@ fn fs(in: V) -> @location(0) vec4f {
   let props = select(m, vec3f(0.45, 0.0, 0.5), isBack);
 
   // 彩虹镭射：相位随视角变化。静止时很淡。
-  let phase = dot(in.uv, vec2f(1.3, 0.8)) * 1.8 + (n.x * 1.9 + n.y * 1.4);
+  let phase = dot(lit, vec2f(1.3, 0.8)) * 1.8 + (n.x * 1.9 + n.y * 1.4);
   let rainbow = 0.5 + 0.5 * cos(6.28318 * (phase + vec3f(0.0, 0.33, 0.67)));
   let strength = u.material.x * props.r * (0.12 + 0.5 * tilt);
   color = 1.0 - (1.0 - color) * (1.0 - rainbow * strength);
@@ -72,7 +74,7 @@ fn fs(in: V) -> @location(0) vec4f {
 
   // 边缘高光：到圆角矩形边缘的距离。
   let size = vec2f(u.card.x, 1.0);
-  let p = abs((in.uv - 0.5) * size) - (size * 0.5 - u.card.y);
+  let p = abs((lit - 0.5) * size) - (size * 0.5 - u.card.y);
   let inside = -(length(max(p, vec2f(0.0))) + min(max(p.x, p.y), 0.0) - u.card.y);
   color += vec3f(1.0 - smoothstep(0.0, 0.018, inside)) * (0.08 + 0.4 * tilt);
 

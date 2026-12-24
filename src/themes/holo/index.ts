@@ -2,12 +2,12 @@ import type { CardData, Rarity } from '../../data/types';
 import { formatDate, formatNumber } from '../../text/format';
 import { graphemes } from '../../text/graphemes';
 import { truncate, wrapText } from '../../text/wrap';
+import { box, mask, measure, random, SANS, text } from '../shared';
 import { failureText, fullName } from '../status-text';
 import type { Theme } from '../types';
 
 const W = 320;
 const H = 448;
-const SANS = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 
 const RARITY: Record<Rarity, { gems: number; colors: [string, string] }> = {
   common: { gems: 1, colors: ['#8b93a7', '#d4d9e6'] },
@@ -15,41 +15,6 @@ const RARITY: Record<Rarity, { gems: number; colors: [string, string] }> = {
   epic: { gems: 3, colors: ['#8a3ffc', '#ff8ad8'] },
   legendary: { gems: 4, colors: ['#e8890c', '#ffe680'] },
 };
-
-/** mulberry32：同一个 seed 画出同一张插画。 */
-function random(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const measure = (ctx: CanvasRenderingContext2D) => (text: string) => ctx.measureText(text).width;
-
-function box(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-
-function text(
-  ctx: CanvasRenderingContext2D,
-  value: string,
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-  options: { weight?: number; align?: CanvasTextAlign; maxWidth?: number } = {},
-) {
-  ctx.font = `${options.weight ?? 400} ${size}px ${SANS}`;
-  ctx.fillStyle = color;
-  ctx.textAlign = options.align ?? 'left';
-  ctx.fillText(options.maxWidth ? truncate(measure(ctx), value, options.maxWidth) : value, x, y);
-}
 
 function frame(ctx: CanvasRenderingContext2D, d: CardData) {
   const [dark, light] = RARITY[d.rarity].colors;
@@ -201,9 +166,6 @@ function back(ctx: CanvasRenderingContext2D, d: CardData) {
   text(ctx, (graphemes(d.name || d.owner)[0] ?? '?').toUpperCase(), cx, cy + 10, 28, light, { weight: 800, align: 'center' });
   text(ctx, fullName(d), cx, H - 36, 12, '#aab1d6', { align: 'center', maxWidth: W - 48 });
 }
-
-/** 遮罩颜色：R 镭射，G 自发光，B 粗糙度。 */
-const mask = (holo: number, glow: number, rough: number) => `rgb(${holo} ${glow} ${rough})`;
 
 function faceMask(ctx: CanvasRenderingContext2D, d: CardData) {
   ctx.fillStyle = mask(255, 0, 50);

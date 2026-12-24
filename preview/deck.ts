@@ -3,7 +3,9 @@ import '../src';
 import { deckFixtures } from '../fixtures/decks';
 
 const main = document.querySelector('#decks')!;
-const mode = new URLSearchParams(location.search).get('mode');
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode');
+const theme = params.get('theme');
 
 for (const fixture of deckFixtures) {
   const section = document.createElement('section');
@@ -15,6 +17,7 @@ for (const fixture of deckFixtures) {
   const deck = document.createElement('repo-deck');
   deck.setAttribute('user', fixture.user);
   if (mode) deck.setAttribute('mode', mode);
+  if (theme) deck.setAttribute('theme', theme);
 
   section.append(title, deck);
   main.append(section);

@@ -41,7 +41,6 @@ fixtures/       假数据
 interface Theme {
   id: string;
   size: { width: number; height: number };           // 逻辑像素
-  fonts?: string[];                                  // 绘制前要等加载完
   drawFace(ctx: CanvasRenderingContext2D, d: CardData): void;
   drawBack(ctx: CanvasRenderingContext2D, d: CardData): void;
   drawMask(ctx: CanvasRenderingContext2D, d: CardData): void;
