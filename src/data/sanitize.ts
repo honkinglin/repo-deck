@@ -39,6 +39,24 @@ export function parseSnapshot(input: unknown, fallback: RepoId): RepoSnapshot {
   };
 }
 
+/** deck.json：快照数组。没有仓库名的条目丢掉。 */
+export function parseSnapshotList(input: unknown, user: string): RepoSnapshot[] {
+  if (!Array.isArray(input)) throw new TypeError('应当是数组');
+  return input
+    .slice(0, 100)
+    .map((item) => parseSnapshot(item, { owner: user, name: '' }))
+    .filter((repo) => repo.name);
+}
+
+/** 仓库列表接口的返回。fork 默认不展示，在这里去掉。 */
+export function parseApiRepoList(input: unknown, user: string): RepoSnapshot[] {
+  if (!Array.isArray(input)) throw new TypeError('应当是数组');
+  return input
+    .filter((item) => obj(item).fork !== true)
+    .map((item) => parseApiRepo(item, { owner: user, name: '' }))
+    .filter((repo) => repo.name);
+}
+
 /** 把 GitHub 接口返回的仓库对象转成快照。 */
 export function parseApiRepo(input: unknown, fallback: RepoId): RepoSnapshot {
   const raw = obj(input);

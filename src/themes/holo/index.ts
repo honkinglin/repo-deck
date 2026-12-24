@@ -2,7 +2,7 @@ import type { CardData, Rarity } from '../../data/types';
 import { formatDate, formatNumber } from '../../text/format';
 import { graphemes } from '../../text/graphemes';
 import { truncate, wrapText } from '../../text/wrap';
-import { failureText } from '../status-text';
+import { failureText, fullName } from '../status-text';
 import type { Theme } from '../types';
 
 const W = 320;
@@ -163,7 +163,7 @@ function failure(ctx: CanvasRenderingContext2D, d: CardData, reason: { title: st
   wrapText(measure(ctx), reason.detail, W - 64, 3).forEach((line, i) =>
     text(ctx, line, W / 2, 262 + i * 20, 13, '#aab1d6', { align: 'center' }),
   );
-  text(ctx, `${d.owner}/${d.name}`, W / 2, H - 36, 12, '#aab1d6', { align: 'center', maxWidth: W - 48 });
+  text(ctx, fullName(d), W / 2, H - 36, 12, '#aab1d6', { align: 'center', maxWidth: W - 48 });
 }
 
 export const holo: Theme = {

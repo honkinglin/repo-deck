@@ -1,16 +1,15 @@
 import { loadAvatar } from './data/avatar';
 import { toCardData } from './data/card-data';
-import { createLoader, type LoadResult } from './data/loader';
+import { loader, type LoadResult } from './data/loader';
 import { parseRepoId, type RepoId } from './data/repo-id';
 import { parseSnapshot } from './data/sanitize';
 import type { CardData } from './data/types';
 import { renderCard } from './render2d';
 import { holo } from './themes/holo';
-import { failureText } from './themes/status-text';
+import { failureText, fullName } from './themes/status-text';
 import type { Theme } from './themes/types';
 
 const themes = new Map<string, Theme>([[holo.id, holo]]);
-const loader = createLoader();
 
 const CSS = `
 :host { display: inline-block; width: 320px; max-width: 100%; vertical-align: top; }
@@ -29,7 +28,7 @@ a:hover .shine { opacity: 1; }
 
 /** 画布内容读屏软件读不到，这里给一份等价文字。 */
 function describe(d: CardData): string {
-  const name = `${d.owner}/${d.name}`;
+  const name = fullName(d);
   const reason = failureText(d);
   if (reason) return `${name}：${reason.title}。${reason.detail}`;
   const number = (n: number | null) => n ?? '未知';
@@ -60,6 +59,9 @@ export class RepoCardElement extends HTMLElement {
   #version = 0;
   #scheduled = false;
   #resolution: MediaQueryList | null = null;
+  /** 数据由外部（展示墙）给定时，自己不再请求。 */
+  #preset = false;
+  #latest = 0;
 
   constructor() {
     super();
@@ -106,6 +108,15 @@ export class RepoCardElement extends HTMLElement {
     else this.#schedule();
   }
 
+  /** 直接显示一份已经拿到的数据。画完（含头像）后 resolve。 */
+  async present(result: LoadResult): Promise<void> {
+    this.#preset = true;
+    this.#prepare();
+    const version = ++this.#version;
+    await this.#show(result, version, true);
+    if (version === this.#version) this.dataset.state = 'ready';
+  }
+
   /** 导出卡面 PNG（不含 CSS 倾斜和高光）。数据还没到时拒绝。 */
   async exportPNG(scale = 2): Promise<Blob> {
     if (!this.#data) throw new Error('卡片还没有加载完成');
@@ -134,7 +145,7 @@ export class RepoCardElement extends HTMLElement {
 
   // repo 和 data-src 常常一起设置，合并成一次加载。
   #schedule(): void {
-    if (this.#scheduled) return;
+    if (this.#scheduled || this.#preset) return;
     this.#scheduled = true;
     queueMicrotask(() => {
       this.#scheduled = false;
@@ -142,40 +153,48 @@ export class RepoCardElement extends HTMLElement {
     });
   }
 
+  #prepare(): void {
+    const { width, height } = this.#theme.size;
+    this.#link.style.setProperty('--ratio', `${width} / ${height}`);
+    if (this.#data) return;
+    this.dataset.state = 'loading';
+    this.#canvas.width = width;
+    this.#canvas.height = height;
+    this.#text.textContent = '加载中';
+  }
+
   async #load(): Promise<void> {
+    if (this.#preset) return;
     const version = ++this.#version;
     this.#data = null;
-    this.dataset.state = 'loading';
-    this.#canvas.width = this.#theme.size.width;
-    this.#canvas.height = this.#theme.size.height;
-    this.#link.style.setProperty('--ratio', `${this.#theme.size.width} / ${this.#theme.size.height}`);
     this.#link.removeAttribute('href');
-    this.#text.textContent = '加载中';
+    this.#prepare();
 
     const src = this.getAttribute('data-src');
     const parsed = parseRepoId(this.getAttribute('repo'));
     const id: RepoId = parsed ?? { owner: '?', name: this.getAttribute('repo')?.slice(0, 60) || '?' };
-
-    let latest = 0;
-    const show = async (result: LoadResult) => {
-      if (version !== this.#version) return;
-      const order = ++latest;
-      const { snapshot, status, retryAt } = result;
-      // 快照模式下 repo 可以不写，只要快照里能读出仓库。
-      if (parsed || src) this.#link.href = snapshot.url;
-      this.#apply(toCardData(snapshot, status, this.#data?.avatar ?? null, retryAt));
-      const avatar = await loadAvatar(snapshot.avatarUrl);
-      // 旧数据的头像晚到时，不能盖掉新数据。
-      if (version !== this.#version || order !== latest) return;
-      this.#apply(toCardData(snapshot, status, avatar, retryAt));
-    };
+    // 快照模式下 repo 可以不写，只要快照里能读出仓库。
+    const linked = Boolean(parsed || src);
 
     const tasks: Promise<void>[] = [];
-    if (src) tasks.push(loader.loadFile(src, id).then(show));
-    else if (parsed) await loader.load(parsed, (result) => tasks.push(show(result)));
-    else tasks.push(show({ status: 'not-found', snapshot: parseSnapshot(null, id), retryAt: null }));
+    const show = (result: LoadResult) => void tasks.push(this.#show(result, version, linked));
+    if (src) show(await loader.loadFile(src, id));
+    else if (parsed) await loader.load(parsed, show);
+    else show({ status: 'not-found', snapshot: parseSnapshot(null, id), retryAt: null });
     await Promise.all(tasks);
     if (version === this.#version) this.dataset.state = 'ready';
+  }
+
+  async #show(result: LoadResult, version: number, linked: boolean): Promise<void> {
+    if (version !== this.#version) return;
+    const order = ++this.#latest;
+    const { snapshot, status, retryAt } = result;
+    if (linked) this.#link.href = snapshot.url;
+    this.#apply(toCardData(snapshot, status, this.#data?.avatar ?? null, retryAt));
+    const avatar = await loadAvatar(snapshot.avatarUrl);
+    // 旧数据的头像晚到时，不能盖掉新数据。
+    if (version !== this.#version || order !== this.#latest) return;
+    this.#apply(toCardData(snapshot, status, avatar, retryAt));
   }
 
   #apply(data: CardData): void {
