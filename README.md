@@ -38,14 +38,14 @@ To show a wall of someone's repositories, use `<repo-deck>`:
 | Attribute | Values | Default |
 | --- | --- | --- |
 | `repo` | `owner/name` | |
-| `theme` | `holo`, `relic`, `pixel`, `ink`, `dither`, `toon` | `holo` |
+| `theme` | `holo`, `relic`, `pixel`, `ink`, `dither`, `toon`, `dream` | `holo` |
 | `layout` | `wide` (480×270), `tall` (320×448) | `wide` |
 | `mode` | `2d` to turn off 3D | 3D when available |
 | `data-src` | URL of a snapshot file, see [Rate limits](#rate-limits) | |
 
 A wide card switches to the tall one when it has less than 400px of space, so the text stays readable on phones.
 
-![Tall holo, relic, pixel, ink, dither and toon cards](docs/images/themes.png)
+![Tall holo, relic, pixel, ink, dither, toon and dream cards](docs/images/themes.png)
 
 ### `<repo-deck>`
 
