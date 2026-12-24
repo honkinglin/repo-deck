@@ -1,6 +1,6 @@
 # 新主题计划
 
-现有 `holo`、`relic`、`pixel`、`ink`、`dither`、`toon`、`dream`、`gilded`。这里排出后续要加的主题，一次做一个，你看过样卡再继续。
+现有 `holo`、`relic`、`pixel`、`ink`、`dither`、`toon`、`dream`、`gilded`、`myth`。这里排出后续要加的主题，一次做一个，你看过样卡再继续。
 
 ## 原创边界
 
@@ -40,7 +40,7 @@
 
 **T4 `dither`、`toon`（已完成）**：官网选择器同时改成每行五个，十套主题只占两行。
 
-**T5 `dream`、`gilded`（已完成）、`myth`**：依次完成。
+**T5 `dream`、`gilded`、`myth`（已完成）**：依次完成。
 
 **T6 `collage`、`craft`、`mech`、`rally`**：依次完成，做之前按前面的反馈重新排序。
 
