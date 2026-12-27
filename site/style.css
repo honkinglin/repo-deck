@@ -136,6 +136,19 @@
   --cut: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
   --nick: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
+/* 牛仔布桌面，花纹是格子布 */
+[data-theme='craft'] {
+  --mat: #35577f;
+  --mat-deep: #274363;
+  --panel: #3b2a1f;
+  --well: #251a12;
+  --edge: #fbf0d3;
+  --accent: #f0b948;
+  --print: rgb(255 248 225 / .06);
+  --pattern: repeating-linear-gradient(var(--print) 0 16px, transparent 0 32px), repeating-linear-gradient(90deg, var(--print) 0 16px, transparent 0 32px);
+  --cut: inset(0 round 18px);
+  --nick: inset(0 round 7px);
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -193,15 +206,15 @@ input::placeholder { color: rgb(245 244 255 / .6); }
 #hint { margin-top: 6px; }
 #error { margin-top: 6px; font-size: 13px; color: #ffb9ac; }
 
-/* 选主题：每行五个，只露出卡背中间的图案 */
-#themes { display: grid; grid-template-columns: repeat(5, 52px); justify-content: space-between; gap: 10px 0; padding-top: 2px; }
+/* 选主题：每行六个，窄屏五个，只露出卡背中间的图案 */
+#themes { display: grid; grid-template-columns: repeat(6, 46px); justify-content: space-between; gap: 10px 0; padding-top: 2px; }
 #themes label { position: relative; display: grid; justify-items: center; gap: 3px; cursor: pointer; }
 #themes input, .segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-#themes canvas { width: 52px; height: 46px; object-fit: cover; border-radius: 4px; opacity: .8; transition: opacity .18s; }
+#themes canvas { width: 46px; height: 42px; object-fit: cover; border-radius: 4px; opacity: .8; transition: opacity .18s; }
 #themes label:hover canvas { opacity: 1; }
 #themes :checked + canvas { opacity: 1; box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
 #themes :focus-visible + canvas { outline: 2px solid var(--ink); outline-offset: 5px; }
-#themes span { font-size: 14px; }
+#themes span { font-size: 13px; }
 
 .segments { display: flex; background: var(--well); clip-path: var(--nick); padding: 3px; width: max-content; }
 .segments label { position: relative; }
@@ -209,7 +222,7 @@ input::placeholder { color: rgb(245 244 255 / .6); }
 .segments :checked + span { background: var(--accent); color: var(--dark); clip-path: var(--nick); }
 .segments :focus-visible + span { outline: 2px solid var(--ink); outline-offset: -3px; }
 .segments :checked:focus-visible + span { outline-color: var(--dark); }
-.pair { display: flex; gap: 18px; }
+.pair { display: flex; flex-wrap: wrap; gap: 12px 18px; }
 #deck-options > div { flex: 1; min-width: 0; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex: none; }
@@ -308,3 +321,4 @@ dd { margin-top: 4px; color: var(--soft); text-wrap: pretty; }
   .check { padding-block: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before { transition: none !important; } }
+@media (max-width: 379px) { #themes { grid-template-columns: repeat(5, 46px); } }
