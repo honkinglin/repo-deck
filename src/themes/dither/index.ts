@@ -199,7 +199,7 @@ function face(ctx: CanvasRenderingContext2D, L: Layout, d: CardData) {
   art(ctx, L, d, light);
   if (d.language) tag(ctx, L, d.language, dark, light);
 
-  text(ctx, d.name, head.x, head.name, fitSize(ctx, d.name, head), light, { weight: 800, maxWidth: head.w });
+  text(ctx, d.name, head.x, head.name, fitSize(ctx, d.name, head, undefined, 800), light, { weight: 800, maxWidth: head.w });
   text(ctx, d.owner, head.x, head.owner, 12, light, { maxWidth: head.w - 70 });
   gems(ctx, head.x + head.w, head.gems, d.rarity, light);
 

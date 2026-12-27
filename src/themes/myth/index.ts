@@ -274,7 +274,7 @@ function face(ctx: CanvasRenderingContext2D, L: Layout, d: CardData) {
     text(ctx, d.language, L.tag.x + 10, L.tag.y + 15.5, 12, BLACK, { weight: 700, maxWidth: L.tag.max });
   }
 
-  text(ctx, d.name, head.x, head.name, fitSize(ctx, d.name, head, HEAVY), BONE, { weight: 800, maxWidth: head.w, font: HEAVY });
+  text(ctx, d.name, head.x, head.name, fitSize(ctx, d.name, head, HEAVY, 800), BONE, { weight: 800, maxWidth: head.w, font: HEAVY });
   text(ctx, d.owner, head.x, head.owner, 12, COLORS.rim, { weight: 500, maxWidth: head.w - 72 });
   gems(ctx, head.x + head.w, head.gems, d.rarity);
 

@@ -5,7 +5,8 @@ import { deckFixtures } from '../../fixtures/decks';
 const SITE = 'http://localhost:5174/';
 /** 一手牌里最前面的那张。 */
 const FRONT = '.slot[data-pos="front"] repo-card';
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+// 只有 Chromium 认得剪贴板权限。
+test.use({ permissions: async ({ browserName }, use) => use(browserName === 'chromium' ? ['clipboard-read', 'clipboard-write'] : []) });
 
 /** 用假数据代替 GitHub，返回实际请求过的路径。 */
 async function stub(page: Page): Promise<string[]> {
@@ -39,18 +40,20 @@ test('输入仓库、换主题、刷新后保留，且不重复请求', async ({
   expect(calls).toEqual(['/repos/demo-user/normal']);
 });
 
-test('复制的代码在别的页面能直接用', async ({ page }) => {
+test('复制的代码在别的页面能直接用', async ({ page, browserName }) => {
   await stub(page);
   await page.goto(`${SITE}?q=demo-user/normal&theme=relic&mode=2d`);
   await page.getByRole('button', { name: 'Copy code' }).click();
   await expect(page.getByRole('status')).toHaveText('Code copied.');
-  const code = await page.evaluate(() => navigator.clipboard.readText());
+  // WebKit 不让测试读剪贴板，改读页面上显示的代码。
+  const code = browserName === 'webkit' ? await page.locator('#code').innerText() : await page.evaluate(() => navigator.clipboard.readText());
   // 不管从哪个网址复制，都指向固定的主站。这里用本地构建顶替线上文件。
   expect(code).toContain('src="https://honkinglin.github.io/repo-deck/v1/repo-card.js"');
   await page.route('https://honkinglin.github.io/repo-deck/**', async (route) => {
     const file = new URL(route.request().url()).pathname.replace('/repo-deck/', '');
-    const response = await route.fetch({ url: `${SITE}${file}` });
-    await route.fulfill({ response, headers: { ...response.headers(), 'access-control-allow-origin': '*' } });
+    // 不用 route.fetch：Firefox 会带上原来的 Host，本地预览服务器会拒绝。
+    const response = await page.request.get(`${SITE}${file}`);
+    await route.fulfill({ body: await response.body(), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
   });
 
   await page.route('http://localhost:5174/blank.html', (route) =>

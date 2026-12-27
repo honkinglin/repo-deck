@@ -284,7 +284,7 @@ function face(ctx: Ctx, L: Layout, d: CardData) {
   inked(ctx, CREAM);
   ctx.restore();
 
-  const size = fitSize(ctx, d.name, head, ROUND);
+  const size = fitSize(ctx, d.name, head, ROUND, 900);
   const title = { weight: 900, maxWidth: head.w, font: ROUND };
   text(ctx, d.name, head.x + 1.5, head.name + 1.5, size, MUSTARD, title);
   text(ctx, d.name, head.x, head.name, size, INK, title);

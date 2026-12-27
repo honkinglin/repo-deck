@@ -47,6 +47,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:browsers": "playwright test -c playwright.browsers.config.ts",
     "build": "node scripts/build-lib.mjs",
     "release": "node scripts/build-lib.mjs site/public/v1",
     "size": "pnpm build && node scripts/size.mjs",

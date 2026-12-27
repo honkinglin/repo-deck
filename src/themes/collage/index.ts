@@ -304,7 +304,7 @@ function face(ctx: CanvasRenderingContext2D, L: Layout, d: CardData) {
   // 标题向右倾斜。900 比量字号时用的 700 宽，留一点余量。
   ctx.save();
   ctx.transform(1, 0, -0.14, 1, head.x + head.name * 0.14, 0);
-  const size = fitSize(ctx, d.name, { ...head, w: head.w * 0.9 });
+  const size = fitSize(ctx, d.name, { ...head, w: head.w - 6 }, undefined, 900);
   print(ctx, d.name, 0, head.name, size, INK, 1.7, { maxWidth: head.w - 6 });
   ctx.restore();
   text(ctx, d.owner, head.x, head.owner, 12, '#4d4a70', { weight: 600, maxWidth: head.w - 76 });

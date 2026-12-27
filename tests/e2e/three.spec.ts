@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // 默认的 headless shell 没有 WebGPU 适配器；完整版 Chromium 有。
-test.use({ channel: 'chromium', viewport: { width: 1400, height: 1000 } });
+test.use({
+  channel: [({ browserName }, use) => use(browserName === 'chromium' ? 'chromium' : undefined), { scope: 'worker' }],
+  viewport: { width: 1400, height: 1000 },
+});
 
 // 3D 出错时会安静地退回平面版，所以测试失败时把浏览器的警告打出来。
 const logs: string[] = [];
@@ -18,20 +21,16 @@ async function instrument(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { submits: number; device?: GPUDevice };
     w.submits = 0;
-    if (!navigator.gpu) return;
-    const original = navigator.gpu.requestAdapter.bind(navigator.gpu);
-    navigator.gpu.requestAdapter = async (options) => {
-      const adapter = await original(options);
-      if (!adapter) return adapter;
-      const requestDevice = adapter.requestDevice.bind(adapter);
-      adapter.requestDevice = async (descriptor) => {
-        const device = await requestDevice(descriptor);
-        const submit = device.queue.submit.bind(device.queue);
-        device.queue.submit = (buffers) => (w.submits++, submit(buffers));
-        w.device = device;
-        return device;
-      };
-      return adapter;
+    if (!('GPU' in window)) return;
+    // 改原型，不改实例：WebKit 上改在 navigator.gpu 上的方法不生效。
+    const requestDevice = GPUAdapter.prototype.requestDevice;
+    GPUAdapter.prototype.requestDevice = async function (descriptor) {
+      return (w.device = await requestDevice.call(this, descriptor));
+    };
+    const submit = GPUQueue.prototype.submit;
+    GPUQueue.prototype.submit = function (buffers) {
+      w.submits++;
+      return submit.call(this, buffers);
     };
   });
 }
@@ -101,11 +100,11 @@ test.describe('WebGPU 可用', () => {
 test('3D 初始化期间到达的头像不会丢', async ({ page }) => {
   // 拖慢适配器，让数据和头像先到。
   await page.addInitScript(() => {
-    if (!navigator.gpu) return;
-    const original = navigator.gpu.requestAdapter.bind(navigator.gpu);
-    navigator.gpu.requestAdapter = async (options) => {
+    if (!('GPU' in window)) return;
+    const original = GPU.prototype.requestAdapter;
+    GPU.prototype.requestAdapter = async function (options) {
       await new Promise((resolve) => setTimeout(resolve, 600));
-      return original(options);
+      return original.call(this, options);
     };
   });
   await page.goto('/');
@@ -133,8 +132,8 @@ test('3D 初始化期间到达的头像不会丢', async ({ page }) => {
 
 for (const [name, script] of [
   ['没有 navigator.gpu', () => Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined })],
-  ['拿不到适配器', () => void (navigator.gpu.requestAdapter = async () => null)],
-  ['初始化抛错', () => void (navigator.gpu.requestAdapter = async () => Promise.reject(new Error('boom')))],
+  ['拿不到适配器', () => void ('GPU' in window && (GPU.prototype.requestAdapter = async () => null))],
+  ['初始化抛错', () => void ('GPU' in window && (GPU.prototype.requestAdapter = async () => Promise.reject(new Error('boom'))))],
 ] as const) {
   test(`降级：${name}`, async ({ page }) => {
     await page.addInitScript(script);

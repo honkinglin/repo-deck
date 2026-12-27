@@ -9,7 +9,8 @@ async function embed(page: Page, cards: string) {
   await page.route(`${SITE}embed.html`, (route) =>
     route.fulfill({ contentType: 'text/html', body: `<!doctype html><script type="module" src="./repo-card.js"></script>${cards}` }),
   );
-  await page.goto(`${SITE}embed.html`);
+  // 有的测试会故意卡住主题文件；Firefox 和 WebKit 要等它下载完才算加载完成，所以不等 load。
+  await page.goto(`${SITE}embed.html`, { waitUntil: 'commit' });
   return () => files.filter((f) => f.startsWith('repo-card')).sort();
 }
 
