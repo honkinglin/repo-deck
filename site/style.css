@@ -149,6 +149,19 @@
   --cut: inset(0 round 18px);
   --nick: inset(0 round 7px);
 }
+/* 机库地面：铁灰底，花纹是警示斜线 */
+[data-theme='mech'] {
+  --mat: #4b4649;
+  --mat-deep: #373335;
+  --panel: #232021;
+  --well: #121011;
+  --edge: #ef6a2c;
+  --accent: #ff8a45;
+  --print: rgb(255 255 255 / .05);
+  --pattern: repeating-linear-gradient(-45deg, var(--print) 0 18px, transparent 0 36px);
+  --cut: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  --nick: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
